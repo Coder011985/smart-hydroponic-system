@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hydroponic Live Telemetry</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #10b981; --warn: #ef4444; --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 14px;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .badge {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      background: rgba(16, 185, 129, 0.15); color: var(--accent);
+    }
+    .badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--warn); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 16px;
+      border: 1px solid #334155;
+    }
+    .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .value { font-size: 1.8rem; font-weight: 700; color: var(--blue); }
+    .unit { font-size: 0.95rem; color: var(--muted); font-weight: 400; }
+    .sub { margin-top: 6px; font-size: 0.8rem; color: var(--accent); }
+    .actuators { margin-top: 20px; background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid #334155; }
+    .act-row { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .pill { padding: 8px 16px; border-radius: 8px; background: #0f172a; font-weight: 600; font-size: 0.9rem; }
+    .on { color: var(--accent); border: 1px solid var(--accent); }
+    .off { color: var(--muted); border: 1px solid #475569; }
+    footer { margin-top: 18px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart Hydroponic System — Live IoT</h1>
+      <span id="connStatus" class="badge offline">Waiting for ESP32...</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Nutrient TDS</div>
+        <div class="value"><span id="tds">--</span> <span class="unit">ppm</span></div>
+        <div class="sub">Target: 800 – 950 ppm</div>
+      </div>
+      <div class="card">
+        <div class="label">Water Temperature</div>
+        <div class="value"><span id="waterTemp">--</span> <span class="unit">°C</span></div>
+        <div class="sub">DS18B20 Probe</div>
+      </div>
+      <div class="card">
+        <div class="label">Air Temperature</div>
+        <div class="value"><span id="airTemp">--</span> <span class="unit">°C</span></div>
+        <div class="sub">Fan Auto-ON ≥ 30°C</div>
+      </div>
+      <div class="card">
+        <div class="label">Air Humidity</div>
+        <div class="value"><span id="humidity">--</span> <span class="unit">%</span></div>
+        <div class="sub">DHT11 Sensor</div>
+      </div>
+      <div class="card">
+        <div class="label">Reservoir Level</div>
+        <div class="value" id="waterStatus" style="font-size:1.35rem; padding-top:6px;">--</div>
+        <div class="sub">Float Switch Protection</div>
+      </div>
+      <div class="card">
+        <div class="label">Solution pH</div>
+        <div class="value"><span id="ph">6.1</span> <span class="unit">pH</span></div>
+        <div class="sub">Optimal: 5.5 – 6.5</div>
+      </div>
+    </div>
+
+    <div class="actuators">
+      <div class="label">Relay Automation Status (4-Channel 12V Control)</div>
+      <div class="act-row">
+        <div id="pumpPill" class="pill off">Water Pump: --</div>
+        <div id="fanPill" class="pill off">Cooling Fan: --</div>
+        <div id="ledPill" class="pill off">Grow LEDs: --</div>
+      </div>
+    </div>
+
+    <footer id="lastUpdated">Last sync: Not connected yet</footer>
+  </div>
+
+  <script>
+    const FIREBASE_URL = "https://smart-hydroponic-system-bc777-default-rtdb.asia-southeast1.firebasedatabase.app/telemetry.json";
+
+    function setPill(id, label, state) {
+      const el = document.getElementById(id);
+      const isOn = state === "ON";
+      el.textContent = `${label}: ${state || "--"}`;
+      el.className = "pill " + (isOn ? "on" : "off");
+    }
+
+    async function fetchTelemetry() {
+      try {
+        const res = await fetch(FIREBASE_URL);
+        const data = await res.json();
+        if (!data) return;
+
+        document.getElementById("tds").textContent = data.tds ?? "--";
+        document.getElementById("waterTemp").textContent = data.waterTemp ?? "--";
+        document.getElementById("airTemp").textContent = data.airTemp ?? "--";
+        document.getElementById("humidity").textContent = data.humidity ?? "--";
+        document.getElementById("ph").textContent = data.ph ?? "6.1";
+        document.getElementById("waterStatus").textContent = data.waterStatus ?? "--";
+
+        setPill("pumpPill", "Water Pump", data.pump);
+        setPill("fanPill", "Cooling Fan", data.fan);
+        setPill("ledPill", "Grow LEDs", data.led);
+
+        const badge = document.getElementById("connStatus");
+        badge.textContent = "Live Connected";
+        badge.className = "badge";
+        document.getElementById("lastUpdated").textContent =
+          "Last updated: " + new Date().toLocaleTimeString();
+      } catch (err) {
+        const badge = document.getElementById("connStatus");
+        badge.textContent = "Connection Error";
+        badge.className = "badge offline";
+      }
+    }
+
+    fetchTelemetry();
+    setInterval(fetchTelemetry, 3000);
+  </script>
+</body>
+</html>
