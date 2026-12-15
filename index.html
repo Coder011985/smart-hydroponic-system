@@ -1,66 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#070b14" id="metaThemeColor" />
   <title>Smart Hydroponic System — IoT Command Center</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root {
+    /* =======================================================================
+       THEME VARIABLES: DARK (CYBER NIGHT) & LIGHT (COLORFUL DAYLIGHT)
+       ======================================================================= */
+    :root, [data-theme="dark"] {
       --bg: #070b14;
-      --bg-grad: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 35%),
-                 radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12), transparent 40%);
-      --card: rgba(17, 24, 39, 0.78);
+      --bg-grad: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
+                 radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 40%),
+                 radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.10), transparent 45%);
+      --card: rgba(17, 24, 39, 0.80);
       --card-solid: #111827;
-      --border: rgba(148, 163, 184, 0.16);
+      --sub-box: #0f172a;
+      --border: rgba(148, 163, 184, 0.18);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.25);
+      --accent-glow: rgba(16, 185, 129, 0.28);
       --blue: #38bdf8;
       --amber: #f59e0b;
       --danger: #ef4444;
       --purple: #a855f7;
-      --radius: 16px;
+      --cyan: #06b6d4;
+      --schematic-bg: rgba(9, 14, 26, 0.72);
+      --pipe-idle: #475569;
+      --radius: 18px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f7f4;
+      --bg-grad: radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.18), transparent 38%),
+                 radial-gradient(circle at 90% 15%, rgba(14, 165, 233, 0.18), transparent 42%),
+                 radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.12), transparent 45%);
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --sub-box: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.10);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --accent-glow: rgba(5, 150, 105, 0.22);
+      --blue: #0284c7;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --purple: #7e22ce;
+      --cyan: #0891b2;
+      --schematic-bg: #e2e8f0;
+      --pipe-idle: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       background-color: var(--bg);
       background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 40px;
+      padding-bottom: 44px;
+      transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    .app-shell { max-width: 1320px; margin: 0 auto; padding: 14px 16px; }
+    .app-shell { max-width: 1340px; margin: 0 auto; padding: 14px 16px; }
 
     /* Top Header */
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding: 14px 18px; border-radius: var(--radius);
-      background: var(--card); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); margin-bottom: 14px;
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      margin-bottom: 14px; transition: all 0.35s ease;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #10b981, #0284c7);
-      display: grid; place-items: center; font-size: 1.35rem; font-weight: 700;
-      box-shadow: 0 0 20px var(--accent-glow);
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9, #8b5cf6);
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
+      display: grid; place-items: center; font-size: 1.4rem;
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
     .brand p { font-size: 0.78rem; color: var(--muted); }
 
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .status-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: rgba(16, 185, 129, 0.14); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.4);
     }
     .status-pill.offline {
-      background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.4);
     }
     .pulse-dot {
       width: 8px; height: 8px; border-radius: 50%; background: currentColor;
@@ -68,16 +109,17 @@
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(1.35); }
+      50% { opacity: 0.35; transform: scale(1.4); }
     }
 
     .chip-btn {
-      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.85); color: var(--text);
-      font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+      padding: 7px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--sub-box); color: var(--text);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background-color 0.3s;
     }
-    .chip-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
-    .chip-btn.admin-active { background: rgba(168, 85, 247, 0.2); border-color: var(--purple); color: #e9d5ff; }
+    .chip-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .chip-btn.admin-active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: var(--purple); }
 
     /* Navigation Tabs */
     .nav-tabs {
@@ -86,49 +128,72 @@
     }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      padding: 9px 16px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 0.85rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: 0.2s;
+      padding: 10px 16px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.25s ease;
     }
+    .tab-btn:hover { color: var(--text); transform: translateY(-1px); }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.20));
       color: var(--text); border-color: var(--accent);
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
 
-    .tab-panel { display: none; animation: fadeIn 0.28s ease; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: panelSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes panelSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Banners */
     .advisor-banner {
       padding: 12px 16px; border-radius: 14px; margin-bottom: 16px;
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.13); border: 1px solid rgba(16, 185, 129, 0.38);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 0.86rem;
+      font-size: 0.86rem; font-weight: 600; transition: all 0.3s ease;
     }
-    .advisor-banner.warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
-    .advisor-banner.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    .advisor-banner.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
+    .advisor-banner.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
 
-    /* Grids & Cards */
+    /* Grids & Colorful Accent Cards */
     .grid-sensors {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px;
     }
     .grid-2 {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px;
     }
     .card {
-      background: var(--card); backdrop-filter: blur(12px);
+      background: var(--card); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; transition: transform 0.2s, border-color 0.2s;
+      box-shadow: var(--shadow);
+      padding: 16px; position: relative; overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.35s ease;
+      animation: cardPop 0.4s ease backwards;
     }
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--blue));
+      opacity: 0.85;
+    }
+    .card.accent-emerald::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .card.accent-purple::before  { background: linear-gradient(90deg, #a855f7, #ec4899); }
+    .card.accent-cyan::before    { background: linear-gradient(90deg, #06b6d4, #38bdf8); }
+    .card.accent-amber::before   { background: linear-gradient(90deg, #f59e0b, #fb7185); }
+    .card.accent-blue::before    { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+
     .card.clickable { cursor: pointer; }
-    .card.clickable:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .card.clickable:hover { transform: translateY(-4px); border-color: var(--blue); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .card-title { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .card-val { font-size: 1.9rem; font-weight: 800; color: var(--text); line-height: 1.15; }
-    .card-unit { font-size: 0.9rem; font-weight: 500; color: var(--blue); }
-    .card-sub { margin-top: 8px; font-size: 0.78rem; color: var(--accent); display: flex; justify-content: space-between; }
+    .card-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-val { font-size: 1.95rem; font-weight: 800; color: var(--text); line-height: 1.15; transition: transform 0.2s ease; }
+    .val-bump { transform: scale(1.06); }
+    .card-unit { font-size: 0.9rem; font-weight: 600; color: var(--blue); }
+    .card-sub { margin-top: 8px; font-size: 0.78rem; font-weight: 600; color: var(--accent); display: flex; justify-content: space-between; }
     .card-sub.warn { color: var(--amber); }
     .card-sub.danger { color: var(--danger); }
 
@@ -136,8 +201,10 @@
     .health-wrap { display: flex; align-items: center; gap: 16px; }
     .gauge-ring {
       width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0;
-      background: conic-gradient(var(--accent) calc(var(--score, 90) * 1%), rgba(148,163,184,0.18) 0);
+      background: conic-gradient(var(--accent) calc(var(--score, 90) * 1%), rgba(148,163,184,0.22) 0);
       display: grid; place-items: center; position: relative;
+      box-shadow: 0 0 18px var(--accent-glow);
+      transition: background 0.5s ease;
     }
     .gauge-ring::after {
       content: attr(data-label); width: 66px; height: 66px; border-radius: 50%;
@@ -146,78 +213,95 @@
     }
 
     /* Hardware Controls */
-    .control-card { border-left: 4px solid var(--blue); }
-    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .actuator-box {
+      padding: 12px; border-radius: 14px; background: var(--sub-box);
+      border: 1px solid var(--border); transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .actuator-box.active-glow {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .seg-btn {
       padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--muted); font-weight: 700; font-size: 0.84rem;
-      cursor: pointer; transition: 0.2s;
+      background: var(--card-solid); color: var(--muted); font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; transition: all 0.2s ease;
     }
-    .seg-btn.active-auto { background: rgba(56, 189, 248, 0.2); border-color: var(--blue); color: #bae6fd; }
-    .seg-btn.active-on { background: rgba(16, 185, 129, 0.24); border-color: var(--accent); color: #a7f3d0; }
-    .seg-btn.active-off { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fecaca; }
+    .seg-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--blue); }
+    .seg-btn.active-auto { background: rgba(56, 189, 248, 0.22); border-color: var(--blue); color: var(--blue); }
+    .seg-btn.active-on   { background: rgba(16, 185, 129, 0.24); border-color: var(--accent); color: var(--accent); }
+    .seg-btn.active-off  { background: rgba(239, 68, 68, 0.20); border-color: var(--danger); color: var(--danger); }
     .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .spin-icon { display: inline-block; transition: 0.3s; }
-    .spinning { animation: spin 1.2s linear infinite; color: var(--accent); }
+    .spinning { animation: spin 1.1s linear infinite; color: var(--accent); }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
     .emergency-btn {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.6);
-      background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(185,28,28,0.35));
-      color: #fecaca; font-weight: 800; font-size: 0.9rem; cursor: pointer; margin-top: 10px;
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.55);
+      background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(220,38,38,0.32));
+      color: var(--danger); font-weight: 800; font-size: 0.88rem; cursor: pointer; margin-top: 12px;
+      transition: transform 0.2s;
     }
+    .emergency-btn:hover:not(:disabled) { transform: scale(1.01); }
     .emergency-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* SVG Schematic */
+    /* SVG Schematic & Animated Water Waves */
     .schematic-box {
-      width: 100%; overflow-x: auto; background: rgba(9, 14, 26, 0.65);
-      border-radius: 12px; padding: 10px; border: 1px solid var(--border);
+      width: 100%; overflow-x: auto; background: var(--schematic-bg);
+      border-radius: 14px; padding: 10px; border: 1px solid var(--border);
     }
-    .flow-line { stroke-dasharray: 8 6; }
-    .flow-active { animation: dashFlow 0.8s linear infinite; stroke: #38bdf8; }
+    .flow-line { stroke: var(--pipe-idle); stroke-dasharray: 8 6; transition: stroke 0.3s; }
+    .flow-active { animation: dashFlow 0.75s linear infinite; stroke: #0ea5e9; }
     @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .wave-anim { animation: waveMove 3s ease-in-out infinite alternate; }
+    @keyframes waveMove {
+      from { transform: translateX(-8px); }
+      to { transform: translateX(8px); }
+    }
 
     /* Forms, Sliders, Tables */
     input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0; }
     input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.86rem; margin-top: 4px;
+      background: var(--sub-box); color: var(--text); font-size: 0.86rem; margin-top: 4px;
     }
     .btn-primary {
       padding: 9px 14px; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-      font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #0284c7); color: #fff;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: transform 0.2s;
     }
+    .btn-primary:hover { transform: translateY(-1px); }
     .btn-danger {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.5);
-      background: rgba(239,68,68,0.2); color: #fecaca; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.45);
+      background: rgba(239,68,68,0.16); color: var(--danger); font-weight: 700; font-size: 0.8rem; cursor: pointer;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 10px; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
+    th { color: var(--muted); font-weight: 700; }
 
     /* Charts */
     .chart-wrap { position: relative; height: 240px; width: 100%; margin-top: 10px; }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
       display: none; place-items: center; padding: 16px; z-index: 1000;
     }
-    .modal-backdrop.open { display: grid; }
+    .modal-backdrop.open { display: grid; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .modal-card {
-      background: #111827; border: 1px solid var(--border); border-radius: 18px;
-      max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
 
     /* Print A4 Report */
     @media print {
-      body { background: #fff; color: #000; }
+      body { background: #fff !important; color: #000 !important; }
       .topbar, .nav-tabs, .no-print { display: none !important; }
       .tab-panel { display: block !important; }
-      .card { border: 1px solid #ccc; background: #fff; color: #000; break-inside: avoid; }
+      .card { border: 1px solid #ccc; background: #fff !important; color: #000 !important; break-inside: avoid; }
     }
   </style>
 </head>
@@ -239,6 +323,7 @@
         <span class="pulse-dot"></span>
         <span id="espStatusText">Waiting for ESP32...</span>
       </span>
+      <button class="chip-btn" id="themeToggleBtn" onclick="cycleThemeMode()">🌓 Theme: Auto</button>
       <button class="chip-btn" id="unitToggleBtn" onclick="toggleNutrientUnit()">Unit: ppm</button>
       <button class="chip-btn" id="langToggleBtn" onclick="toggleLanguage()">ગુજરાતી</button>
       <button class="chip-btn" id="voiceBtn" onclick="startVoiceControl()">🎙️ Voice</button>
@@ -268,66 +353,66 @@
   <section id="tab-dashboard" class="tab-panel active">
     <div class="grid-sensors">
       <!-- Health Score Card -->
-      <div class="card">
+      <div class="card accent-emerald">
         <div class="card-header">
           <span class="card-title" data-i18n="healthScore">Plant Health Score</span>
-          <span id="activeCropBadge" style="font-size:0.75rem; color:var(--accent); font-weight:700;">Lettuce</span>
+          <span id="activeCropBadge" style="font-size:0.75rem; color:var(--accent); font-weight:800;">Lettuce</span>
         </div>
         <div class="health-wrap">
           <div id="healthGauge" class="gauge-ring" style="--score: 92" data-label="92%"></div>
           <div>
-            <div id="healthStatusLabel" style="font-weight:700; font-size:1rem; color:var(--accent);">Optimal Growth</div>
+            <div id="healthStatusLabel" style="font-weight:800; font-size:1rem; color:var(--accent);">Optimal Growth</div>
             <div id="vpdSummary" style="font-size:0.78rem; color:var(--muted); margin-top:4px;">VPD: -- kPa • O₂: Good</div>
-            <div id="hotspotSummary" style="font-size:0.75rem; color:var(--blue); margin-top:4px;">Wi-Fi: --</div>
+            <div id="hotspotSummary" style="font-size:0.75rem; color:var(--blue); font-weight:600; margin-top:4px;">Wi-Fi: --</div>
           </div>
         </div>
       </div>
 
       <!-- TDS / EC Card -->
-      <div class="card clickable" onclick="inspectSensor('tds')">
+      <div class="card accent-emerald clickable" onclick="inspectSensor('tds')">
         <div class="card-header">
           <span class="card-title" id="tdsCardTitle">Nutrient TDS</span>
-          <span>🔍</span>
+          <span>🧪</span>
         </div>
         <div class="card-val"><span id="valTds">--</span> <span class="card-unit" id="unitTds">ppm</span></div>
         <div class="card-sub" id="subTds">Target: 800 – 950 ppm</div>
       </div>
 
       <!-- Solution pH Card -->
-      <div class="card clickable" onclick="inspectSensor('ph')">
+      <div class="card accent-purple clickable" onclick="inspectSensor('ph')">
         <div class="card-header">
           <span class="card-title">Solution pH</span>
-          <span>🔍</span>
+          <span>⚗️</span>
         </div>
         <div class="card-val"><span id="valPh">--</span> <span class="card-unit">pH</span></div>
         <div class="card-sub" id="subPh">Target: 5.5 – 6.5 pH</div>
       </div>
 
       <!-- Water Temperature Card -->
-      <div class="card clickable" onclick="inspectSensor('waterTemp')">
+      <div class="card accent-cyan clickable" onclick="inspectSensor('waterTemp')">
         <div class="card-header">
           <span class="card-title">Water Temp (DS18B20)</span>
-          <span>🔍</span>
+          <span>🌡️</span>
         </div>
         <div class="card-val"><span id="valWaterTemp">--</span> <span class="card-unit">°C</span></div>
         <div class="card-sub" id="subWaterTemp">Optimal: 18 – 25 °C</div>
       </div>
 
       <!-- Air Temp & Humidity Card -->
-      <div class="card clickable" onclick="inspectSensor('air')">
+      <div class="card accent-amber clickable" onclick="inspectSensor('air')">
         <div class="card-header">
           <span class="card-title">Grow Zone Air (DHT11)</span>
-          <span>🔍</span>
+          <span>🌤️</span>
         </div>
         <div class="card-val"><span id="valAirTemp">--</span><span class="card-unit">°C</span> / <span id="valHumidity">--</span><span class="card-unit">%</span></div>
         <div class="card-sub" id="subAir">Outdoor: <span id="outdoorWeather">--</span></div>
       </div>
 
       <!-- Reservoir Level Card -->
-      <div class="card clickable" onclick="inspectSensor('waterLevel')">
+      <div class="card accent-blue clickable" onclick="inspectSensor('waterLevel')">
         <div class="card-header">
           <span class="card-title">Reservoir Level</span>
-          <span>🔍</span>
+          <span>💧</span>
         </div>
         <div class="card-val" id="valWaterStatus" style="font-size:1.45rem; padding-top:4px;">--</div>
         <div class="card-sub" id="subWaterStatus">Float Switch (GPIO 18)</div>
@@ -337,16 +422,16 @@
     <!-- Quick Relay Controls + Live Animated SVG Schematic -->
     <div class="grid-2">
       <!-- Quick Hardware Control Card -->
-      <div class="card control-card">
+      <div class="card accent-blue">
         <div class="card-header">
           <span class="card-title">Quick Actuator Control (2 Relays)</span>
-          <span id="permStatusTag" style="font-size:0.75rem; color:var(--amber);">🔒 Locked (View-Only)</span>
+          <span id="permStatusTag" style="font-size:0.75rem; font-weight:700; color:var(--amber);">🔒 Locked (View-Only)</span>
         </div>
 
-        <div style="margin-bottom:14px;">
+        <div id="pumpActuatorBox" class="actuator-box" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span><span id="pumpSpin" class="spin-icon">💧</span> <strong>Water Pump</strong> (Relay 1 • G26)</span>
-            <span id="pumpLiveBadge" style="font-size:0.78rem; color:var(--muted);">State: --</span>
+            <span id="pumpLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
           </div>
           <div id="dryRunWarning" style="display:none; color:var(--danger); font-size:0.78rem; margin-top:4px; font-weight:700;">
             ⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)
@@ -358,10 +443,10 @@
           </div>
         </div>
 
-        <div>
+        <div id="fanActuatorBox" class="actuator-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span><span id="fanSpin" class="spin-icon">🌀</span> <strong>Cooling Fan</strong> (Relay 3 • G14)</span>
-            <span id="fanLiveBadge" style="font-size:0.78rem; color:var(--muted);">State: --</span>
+            <span id="fanLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
           </div>
           <div class="seg-group">
             <button class="seg-btn ctrl-input" id="btnFanAUTO" onclick="sendDeviceCommand('fanMode','AUTO')">AUTO</button>
@@ -374,30 +459,37 @@
       </div>
 
       <!-- Animated SVG System Schematic -->
-      <div class="card">
+      <div class="card accent-cyan">
         <div class="card-header">
           <span class="card-title">Live NFT System Schematic</span>
-          <span style="font-size:0.75rem; color:var(--muted);">Real-Time Flow & Airflow</span>
+          <span style="font-size:0.75rem; color:var(--muted);">Animated Water Wave & Airflow</span>
         </div>
         <div class="schematic-box">
-          <svg viewBox="0 0 520 210" width="100%" height="190">
+          <svg viewBox="0 0 520 215" width="100%" height="198">
             <!-- NFT Grow Pipe -->
-            <rect x="40" y="25" width="440" height="36" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            <text x="60" y="48" fill="#a7f3d0" font-size="12" font-weight="bold">🌱 NFT PVC Grow Channel (Lettuce / Herbs)</text>
+            <rect x="40" y="22" width="440" height="38" rx="12" fill="#0f766e" stroke="#10b981" stroke-width="2"/>
+            <text x="60" y="46" fill="#ecfdf5" font-size="12" font-weight="bold">🌱 NFT PVC Grow Channel (Lettuce / Herbs)</text>
 
             <!-- Supply Pipe (Pump -> Channel) -->
-            <path id="svgSupplyPipe" d="M 110 150 L 110 61" fill="none" stroke="#475569" stroke-width="5" class="flow-line"/>
+            <path id="svgSupplyPipe" d="M 110 145 L 110 60" fill="none" stroke-width="6" class="flow-line"/>
             <!-- Return Drain Pipe (Channel -> Tank) -->
-            <path id="svgDrainPipe" d="M 410 61 L 410 145" fill="none" stroke="#475569" stroke-width="5" class="flow-line"/>
+            <path id="svgDrainPipe" d="M 410 60 L 410 145" fill="none" stroke-width="6" class="flow-line"/>
 
             <!-- Reservoir Tank -->
-            <rect x="65" y="135" width="390" height="62" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-            <rect id="svgWaterFill" x="69" y="155" width="382" height="38" rx="7" fill="rgba(56, 189, 248, 0.28)"/>
-            <text x="85" y="178" fill="#e0f2fe" font-size="12" font-weight="bold" id="svgTankLabel">Reservoir Tank • TDS: -- ppm | pH: --</text>
+            <rect x="65" y="135" width="390" height="66" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- Animated Water Wave Fill -->
+            <g clip-path="url(#tankClip)">
+              <rect id="svgWaterFill" x="67" y="154" width="386" height="45" fill="rgba(14, 165, 233, 0.35)"/>
+              <path class="wave-anim" d="M 55 154 Q 130 146 205 154 T 355 154 T 475 154 L 475 202 L 55 202 Z" fill="rgba(56, 189, 248, 0.32)"/>
+            </g>
+            <clipPath id="tankClip">
+              <rect x="67" y="137" width="386" height="62" rx="10"/>
+            </clipPath>
+            <text x="85" y="179" fill="#f0f9ff" font-size="12" font-weight="bold" id="svgTankLabel">Reservoir Tank • TDS: -- ppm | pH: --</text>
 
             <!-- Fan Unit -->
-            <rect x="200" y="78" width="120" height="42" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
-            <text x="215" y="103" fill="#f8fafc" font-size="12" font-weight="bold" id="svgFanLabel">🌀 Fan: OFF</text>
+            <rect x="195" y="76" width="130" height="42" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="212" y="102" fill="#f8fafc" font-size="12" font-weight="bold" id="svgFanLabel">🌀 Fan: IDLE</text>
           </svg>
         </div>
       </div>
@@ -409,22 +501,22 @@
        ========================================================= -->
   <section id="tab-controls" class="tab-panel">
     <div class="grid-2">
-      <div class="card">
+      <div class="card accent-amber">
         <div class="card-header">
           <span class="card-title">Day / Night Automation Profiles</span>
-          <span id="activePeriodBadge" style="font-size:0.78rem; color:var(--accent);">Checking Time...</span>
+          <span id="activePeriodBadge" style="font-size:0.78rem; color:var(--accent); font-weight:700;">Auto-Synced</span>
         </div>
         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
           ESP32 reads these thresholds from Firebase (<code>/settings</code>) automatically—no USB re-flashing needed.
         </p>
 
-        <label style="font-size:0.82rem;">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM): <strong id="lblDayFan">30</strong> °C</label>
+        <label style="font-size:0.82rem; font-weight:600;">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM): <strong id="lblDayFan">30</strong> °C</label>
         <input type="range" min="25" max="38" step="0.5" value="30" id="setDayFanTemp" oninput="document.getElementById('lblDayFan').textContent=this.value" />
 
-        <label style="font-size:0.82rem;">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM): <strong id="lblNightFan">28</strong> °C</label>
+        <label style="font-size:0.82rem; font-weight:600;">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM): <strong id="lblNightFan">28</strong> °C</label>
         <input type="range" min="22" max="35" step="0.5" value="28" id="setNightFanTemp" oninput="document.getElementById('lblNightFan').textContent=this.value" />
 
-        <label style="font-size:0.82rem;">💧 Pump Cycle Mode:</label>
+        <label style="font-size:0.82rem; font-weight:600;">💧 Pump Cycle Mode:</label>
         <select id="setPumpSchedule">
           <option value="continuous">Continuous Circulation (24/7 NFT Flow)</option>
           <option value="15on45off">15 min ON / 45 min OFF (Energy Saver)</option>
@@ -436,26 +528,26 @@
         </button>
       </div>
 
-      <div class="card">
+      <div class="card accent-purple">
         <div class="card-header">
           <span class="card-title">Remote Sensor Calibration & Diagnostics</span>
-          <span style="font-size:0.78rem; color:var(--blue);">Live Trim</span>
+          <span style="font-size:0.78rem; color:var(--blue); font-weight:700;">Live Trim</span>
         </div>
         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
           Trim probe offsets live if pH or TDS drifts slightly over time.
         </p>
 
-        <label style="font-size:0.82rem;">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
+        <label style="font-size:0.82rem; font-weight:600;">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
         <input type="number" step="0.05" min="-1.5" max="1.5" value="0.00" id="setPhOffset" />
 
-        <label style="font-size:0.82rem; margin-top:10px; display:block;">TDS Calibration Multiplier (Default 1.00):</label>
+        <label style="font-size:0.82rem; font-weight:600; margin-top:10px; display:block;">TDS Calibration Multiplier (Default 1.00):</label>
         <input type="number" step="0.02" min="0.5" max="1.5" value="1.00" id="setTdsFactor" />
 
         <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveCalibrationSettings()">
           🎯 Apply Calibration Offsets
         </button>
 
-        <div id="sensorDiagBox" style="margin-top:14px; padding:10px; border-radius:10px; background:#0f172a; font-size:0.8rem; color:var(--accent);">
+        <div id="sensorDiagBox" style="margin-top:14px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.8rem; font-weight:600; color:var(--accent);">
           ✅ Sensor Wire Self-Check: All 5 probes reporting valid signals.
         </div>
       </div>
@@ -466,7 +558,7 @@
        TAB 3: REAL-TIME GRAPHS & CSV EXPORT
        ========================================================= -->
   <section id="tab-graphs" class="tab-panel">
-    <div class="card" style="margin-bottom:16px;">
+    <div class="card accent-blue" style="margin-bottom:16px;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <span class="card-title">Session Telemetry Analytics</span>
@@ -482,19 +574,19 @@
     </div>
 
     <div class="grid-2">
-      <div class="card">
+      <div class="card accent-emerald">
         <div class="card-header"><span class="card-title">Nutrient TDS Trend (ppm)</span></div>
         <div class="chart-wrap"><canvas id="chartTds"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card accent-purple">
         <div class="card-header"><span class="card-title">Solution pH Trend</span></div>
         <div class="chart-wrap"><canvas id="chartPh"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card accent-amber">
         <div class="card-header"><span class="card-title">Water vs. Air Temperature (°C)</span></div>
         <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card accent-cyan">
         <div class="card-header"><span class="card-title">Grow-Zone Air Humidity (%)</span></div>
         <div class="chart-wrap"><canvas id="chartHum"></canvas></div>
       </div>
@@ -506,57 +598,53 @@
        ========================================================= -->
   <section id="tab-agronomy" class="tab-panel">
     <div class="grid-2">
-      <!-- Crop Preset Selector -->
-      <div class="card">
+      <div class="card accent-emerald">
         <div class="card-header">
           <span class="card-title">One-Tap Crop Profile Selector</span>
-          <span id="cropTargetSummary" style="font-size:0.78rem; color:var(--accent);">800–950 ppm • 5.5–6.5 pH</span>
+          <span id="cropTargetSummary" style="font-size:0.78rem; color:var(--accent); font-weight:700;">800–950 ppm • 5.5–6.5 pH</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px; margin-top:8px;" id="cropPresetButtons"></div>
       </div>
 
-      <!-- Growth Stage & Harvest Countdown -->
-      <div class="card">
+      <div class="card accent-blue">
         <div class="card-header">
           <span class="card-title">Growth Stage & Harvest Countdown</span>
-          <span id="harvestDaysBadge" style="font-size:0.8rem; color:var(--blue); font-weight:700;">Day 12 / 35</span>
+          <span id="harvestDaysBadge" style="font-size:0.8rem; color:var(--blue); font-weight:800;">Day 12 / 35</span>
         </div>
-        <label style="font-size:0.8rem;">Batch Planting Date:</label>
+        <label style="font-size:0.8rem; font-weight:600;">Batch Planting Date:</label>
         <input type="date" id="plantDateInput" onchange="updateHarvestTracker()" />
-        <div style="margin-top:12px; background:#0f172a; border-radius:999px; height:12px; overflow:hidden;">
-          <div id="harvestProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg,#10b981,#38bdf8);"></div>
+        <div style="margin-top:12px; background:var(--sub-box); border-radius:999px; height:12px; overflow:hidden;">
+          <div id="harvestProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg,#10b981,#0ea5e9);"></div>
         </div>
         <p id="harvestStageAdvice" style="font-size:0.8rem; color:var(--muted); margin-top:8px;">
           Stage: Vegetative Leaf Expansion — maintain steady NPK flow.
         </p>
       </div>
 
-      <!-- Nutrient Tank Mixing Calculator -->
-      <div class="card">
+      <div class="card accent-cyan">
         <div class="card-header">
           <span class="card-title">Nutrient Tank Mixing Calculator</span>
-          <span style="font-size:0.78rem; color:var(--accent);">NPK A+B Helper</span>
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">NPK A+B Helper</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
-            <label style="font-size:0.78rem;">Tank Volume (Liters):</label>
+            <label style="font-size:0.78rem; font-weight:600;">Tank Volume (Liters):</label>
             <input type="number" id="calcTankLiters" value="15" min="1" max="500" oninput="calculateNutrientMix()" />
           </div>
           <div>
-            <label style="font-size:0.78rem;">Target TDS (ppm):</label>
+            <label style="font-size:0.78rem; font-weight:600;">Target TDS (ppm):</label>
             <input type="number" id="calcTargetTds" value="900" min="200" max="2500" oninput="calculateNutrientMix()" />
           </div>
         </div>
-        <div id="calcMixResult" style="margin-top:12px; padding:10px; border-radius:10px; background:#0f172a; font-size:0.82rem; color:#bae6fd;">
+        <div id="calcMixResult" style="margin-top:12px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.82rem; font-weight:600; color:var(--blue);">
           Waiting for live TDS reading to calculate exact top-up...
         </div>
       </div>
 
-      <!-- Water & Power Savings Estimator -->
-      <div class="card">
+      <div class="card accent-emerald">
         <div class="card-header">
           <span class="card-title">Resource & Sustainability Impact</span>
-          <span style="font-size:0.78rem; color:var(--accent);">~90% Water Saved</span>
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">~90% Water Saved</span>
         </div>
         <p style="font-size:0.84rem; margin-bottom:6px;">💧 Estimated Water Saved vs. Soil: <strong id="statWaterSaved" style="color:var(--accent);">142 Liters</strong></p>
         <p style="font-size:0.84rem; margin-bottom:6px;">⚡ Est. Daily Pump + ESP32 Power: <strong style="color:var(--blue);">~0.18 kWh (₹1.40/day)</strong></p>
@@ -569,7 +657,7 @@
        TAB 5: PASSWORDLESS DEVICE/IP ADMIN CONSOLE & PIN MANAGER
        ========================================================= -->
   <section id="tab-admin" class="tab-panel">
-    <div id="adminLockedNotice" class="card" style="text-align:center; padding:28px;">
+    <div id="adminLockedNotice" class="card accent-purple" style="text-align:center; padding:28px;">
       <h3>🔒 Admin Console Locked</h3>
       <p style="color:var(--muted); font-size:0.86rem; margin:8px 0 16px;">
         Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.
@@ -578,11 +666,10 @@
     </div>
 
     <div id="adminUnlockedArea" style="display:none;">
-      <!-- Master Controls -->
-      <div class="card" style="margin-bottom:16px; border-color:rgba(168,85,247,0.45);">
+      <div class="card accent-purple" style="margin-bottom:16px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <span class="card-title" style="color:#e9d5ff;">🛡️ Admin Master Access Control</span>
+            <span class="card-title" style="color:var(--purple);">🛡️ Admin Master Access Control</span>
             <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
               Control who can operate Pump & Fan buttons without logins or registration.
             </p>
@@ -595,8 +682,7 @@
       </div>
 
       <div class="grid-2">
-        <!-- Self-Service Admin PIN Manager (Add / Update / Delete) -->
-        <div class="card">
+        <div class="card accent-blue">
           <div class="card-header">
             <span class="card-title">Admin PIN Manager (Add / Update / Delete)</span>
           </div>
@@ -613,8 +699,7 @@
           </table>
         </div>
 
-        <!-- Connected Visitors & Per-Device Permissions -->
-        <div class="card">
+        <div class="card accent-emerald">
           <div class="card-header">
             <span class="card-title">Connected Devices & IP Permissions</span>
           </div>
@@ -629,8 +714,7 @@
         </div>
       </div>
 
-      <!-- Control Audit Log -->
-      <div class="card" style="margin-top:16px;">
+      <div class="card accent-amber" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Hardware Control Audit Log</span>
           <button class="btn-danger" onclick="clearAuditLog()">Clear Log</button>
@@ -694,6 +778,49 @@
 
 <script>
   // =========================================================================
+  // 0. THEME ENGINE: AUTO (DEVICE OS), LIGHT (COLORFUL), DARK (CYBER)
+  // =========================================================================
+  let themePreference = localStorage.getItem("hydro_theme_pref") || "auto"; // 'auto' | 'light' | 'dark'
+  const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function applyTheme() {
+    const resolvedTheme = themePreference === "auto"
+      ? (systemDarkQuery.matches ? "dark" : "light")
+      : themePreference;
+
+    document.documentElement.setAttribute("data-theme", resolvedTheme);
+    document.getElementById("metaThemeColor").setAttribute("content", resolvedTheme === "dark" ? "#070b14" : "#f0f7f4");
+
+    const labelMap = { auto: "🌓 Theme: Auto", light: "☀️ Theme: Light", dark: "🌙 Theme: Dark" };
+    document.getElementById("themeToggleBtn").textContent = labelMap[themePreference];
+
+    // Refresh Chart.js grid/tick colors if charts are initialized
+    if (Object.keys(charts).length) {
+      const tickColor = resolvedTheme === "dark" ? "#94a3b8" : "#475569";
+      const gridColor = resolvedTheme === "dark" ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.08)";
+      Object.values(charts).forEach(c => {
+        c.options.plugins.legend.labels.color = tickColor;
+        c.options.scales.x.ticks.color = tickColor;
+        c.options.scales.y.ticks.color = tickColor;
+        c.options.scales.x.grid.color = gridColor;
+        c.options.scales.y.grid.color = gridColor;
+        c.update("none");
+      });
+    }
+  }
+
+  function cycleThemeMode() {
+    const order = ["auto", "light", "dark"];
+    themePreference = order[(order.indexOf(themePreference) + 1) % order.length];
+    localStorage.setItem("hydro_theme_pref", themePreference);
+    applyTheme();
+  }
+
+  systemDarkQuery.addEventListener("change", () => {
+    if (themePreference === "auto") applyTheme();
+  });
+
+  // =========================================================================
   // 1. FIREBASE CONFIGURATION & GLOBAL STATE
   // =========================================================================
   const DB_BASE = "https://smart-hydroponic-system-bc777-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -729,7 +856,7 @@
   };
 
   let currentLang = "en";
-  let currentUnit = "ppm"; // 'ppm' or 'ec'
+  let currentUnit = "ppm";
   let activeCrop = localStorage.getItem("hydro_crop") || "Lettuce";
   let isAdminUnlocked = sessionStorage.getItem("hydro_admin_unlocked") === "true";
   let deviceHasControlPerm = false;
@@ -823,13 +950,11 @@
       adminPinsMap = (await pinRes.json()) || {};
       const auditData = (await auditRes.json()) || {};
 
-      // Check current device permission
       const me = visitorsMap[MY_DEVICE_ID];
       deviceIsBanned = Boolean(me?.banned);
       deviceHasControlPerm = isAdminUnlocked || (Boolean(me?.allowed) && !deviceIsBanned);
       updatePermissionUI();
 
-      // Render Admin tables if unlocked
       if (isAdminUnlocked) {
         renderAdminPinsTable();
         renderVisitorsTable();
@@ -860,8 +985,16 @@
     label.textContent = text;
   }
 
+  function bumpValue(elId, newText) {
+    const el = document.getElementById(elId);
+    if (el && el.textContent !== String(newText)) {
+      el.textContent = newText;
+      el.parentElement?.classList.add("val-bump");
+      setTimeout(() => el.parentElement?.classList.remove("val-bump"), 220);
+    }
+  }
+
   function renderTelemetry(d) {
-    // Heartbeat freshness check (if ESP32 sends timestamp or values change)
     const now = Date.now();
     if (d.timestamp && (now - Number(d.timestamp) > 15000)) {
       setEspOnlineState(false, `ESP32 Offline (${Math.round((now - d.timestamp)/1000)}s ago)`);
@@ -877,16 +1010,15 @@
     const hum = Number(d.humidity);
     const isLowWater = String(d.waterStatus || "").toLowerCase().includes("low");
 
-    // Unit conversion: ppm vs EC (mS/cm on 500 scale)
     if (!isNaN(tdsNum)) {
       if (currentUnit === "ppm") {
         document.getElementById("tdsCardTitle").textContent = "Nutrient TDS";
-        document.getElementById("valTds").textContent = Math.round(tdsNum);
+        bumpValue("valTds", Math.round(tdsNum));
         document.getElementById("unitTds").textContent = "ppm";
         document.getElementById("subTds").textContent = `Target: ${crop.tdsMin} – ${crop.tdsMax} ppm`;
       } else {
         document.getElementById("tdsCardTitle").textContent = "Nutrient EC";
-        document.getElementById("valTds").textContent = (tdsNum / 500).toFixed(2);
+        bumpValue("valTds", (tdsNum / 500).toFixed(2));
         document.getElementById("unitTds").textContent = "mS/cm";
         document.getElementById("subTds").textContent = `Target: ${(crop.tdsMin/500).toFixed(2)} – ${(crop.tdsMax/500).toFixed(2)} mS/cm`;
       }
@@ -894,30 +1026,32 @@
         (tdsNum < crop.tdsMin || tdsNum > crop.tdsMax) ? "card-sub warn" : "card-sub";
     }
 
-    document.getElementById("valPh").textContent = !isNaN(phNum) ? phNum.toFixed(2) : "--";
+    bumpValue("valPh", !isNaN(phNum) ? phNum.toFixed(2) : "--");
     document.getElementById("subPh").textContent = `Target: ${crop.phMin} – ${crop.phMax} pH`;
     document.getElementById("subPh").className =
       (!isNaN(phNum) && (phNum < crop.phMin || phNum > crop.phMax)) ? "card-sub warn" : "card-sub";
 
-    document.getElementById("valWaterTemp").textContent = !isNaN(wTemp) ? wTemp.toFixed(1) : "--";
+    bumpValue("valWaterTemp", !isNaN(wTemp) ? wTemp.toFixed(1) : "--");
     document.getElementById("subWaterTemp").className = wTemp > 26 ? "card-sub warn" : "card-sub";
 
-    document.getElementById("valAirTemp").textContent = !isNaN(aTemp) ? aTemp.toFixed(1) : "--";
-    document.getElementById("valHumidity").textContent = !isNaN(hum) ? Math.round(hum) : "--";
+    bumpValue("valAirTemp", !isNaN(aTemp) ? aTemp.toFixed(1) : "--");
+    bumpValue("valHumidity", !isNaN(hum) ? Math.round(hum) : "--");
 
     const wEl = document.getElementById("valWaterStatus");
     wEl.textContent = d.waterStatus || "--";
     wEl.style.color = isLowWater ? "var(--danger)" : "var(--accent)";
     document.getElementById("subWaterStatus").className = isLowWater ? "card-sub danger" : "card-sub";
 
-    // Dry-run lock visual
     document.getElementById("dryRunWarning").style.display = isLowWater ? "block" : "none";
 
-    // Relay live confirmation + SVG Schematic animations
+    // Relay live confirmation + Glowing Boxes + SVG Schematic animations
     const pumpOn = d.pump === "ON";
     const fanOn = d.fan === "ON";
     document.getElementById("pumpLiveBadge").textContent = `Confirmed: ${d.pump || "--"}`;
     document.getElementById("fanLiveBadge").textContent = `Confirmed: ${d.fan || "--"}`;
+
+    document.getElementById("pumpActuatorBox").className = pumpOn ? "actuator-box active-glow" : "actuator-box";
+    document.getElementById("fanActuatorBox").className = fanOn ? "actuator-box active-glow" : "actuator-box";
 
     document.getElementById("pumpSpin").className = pumpOn ? "spin-icon spinning" : "spin-icon";
     document.getElementById("fanSpin").className = fanOn ? "spin-icon spinning" : "spin-icon";
@@ -928,7 +1062,6 @@
     document.getElementById("svgTankLabel").textContent =
       `Reservoir • TDS: ${d.tds ?? "--"} ppm | pH: ${d.ph ?? "--"} | ${d.waterStatus ?? "--"}`;
 
-    // VPD (kPa) & Dissolved Oxygen Risk
     if (!isNaN(aTemp) && !isNaN(hum)) {
       const svp = 0.61078 * Math.exp((17.27 * aTemp) / (aTemp + 237.3));
       const vpd = (svp * (1 - hum / 100)).toFixed(2);
@@ -937,7 +1070,6 @@
     }
     document.getElementById("hotspotSummary").textContent = `Wi-Fi: ${d.wifi || "Active"}`;
 
-    // Sensor Fault Diagnosis
     const diagBox = document.getElementById("sensorDiagBox");
     if (wTemp <= -50 || isNaN(wTemp)) {
       diagBox.style.color = "var(--danger)";
@@ -950,10 +1082,7 @@
       diagBox.textContent = "✅ Sensor Wire Self-Check: All 5 probes reporting valid signals.";
     }
 
-    // Plant Health Score & Smart Dosing Advisor
     computeHealthAndAdvisor(tdsNum, phNum, wTemp, isLowWater, crop);
-
-    // Push to Session History & Update Charts
     recordSessionPoint(tdsNum, phNum, wTemp, aTemp, hum);
     calculateNutrientMix();
   }
@@ -999,16 +1128,10 @@
   // 4. HARDWARE COMMANDS & AUDIT LOGGING
   // =========================================================================
   async function sendDeviceCommand(key, val) {
-    if (!deviceHasControlPerm) {
-      openAdminModal();
-      return;
-    }
+    if (!deviceHasControlPerm) { openAdminModal(); return; }
     controlState[key] = val;
     highlightControlButtons();
-    await fetch(`${DB_BASE}/control/${key}.json`, {
-      method: "PUT",
-      body: JSON.stringify(val)
-    });
+    await fetch(`${DB_BASE}/control/${key}.json`, { method: "PUT", body: JSON.stringify(val) });
     await logAuditAction(`${key} set to ${val}`);
   }
 
@@ -1062,10 +1185,7 @@
       ip: MY_PUBLIC_IP,
       action: actionText
     };
-    await fetch(`${DB_BASE}/audit_log.json`, {
-      method: "POST",
-      body: JSON.stringify(entry)
-    });
+    await fetch(`${DB_BASE}/audit_log.json`, { method: "POST", body: JSON.stringify(entry) });
   }
 
   // =========================================================================
@@ -1082,7 +1202,7 @@
       lockBtn.textContent = "🛡️ Admin Active";
       lockBtn.className = "chip-btn admin-active";
       permTag.textContent = "🛡️ Admin Unlocked";
-      permTag.style.color = "#e9d5ff";
+      permTag.style.color = "var(--purple)";
       document.getElementById("adminLockedNotice").style.display = "none";
       document.getElementById("adminUnlockedArea").style.display = "block";
     } else if (deviceHasControlPerm) {
@@ -1217,17 +1337,14 @@
   }
 
   async function toggleVisitorPerm(devId, allowState) {
-    await fetch(`${DB_BASE}/visitors/${devId}/allowed.json`, {
-      method: "PUT",
-      body: JSON.stringify(allowState)
-    });
+    await fetch(`${DB_BASE}/visitors/${devId}/allowed.json`, { method: "PUT", body: JSON.stringify(allowState) });
     await syncAllData();
   }
 
   async function toggleVisitorBan(devId, banState) {
     await fetch(`${DB_BASE}/visitors/${devId}.json`, {
       method: "PATCH",
-      body: JSON.stringify({ banned: banState, allowed: banState ? false : false })
+      body: JSON.stringify({ banned: banState, allowed: false })
     });
     await syncAllData();
   }
@@ -1235,15 +1352,10 @@
   async function revokeAllPermissions() {
     const updates = {};
     Object.keys(visitorsMap).forEach(devId => {
-      if (devId !== MY_DEVICE_ID) {
-        updates[`${devId}/allowed`] = false;
-      }
+      if (devId !== MY_DEVICE_ID) updates[`${devId}/allowed`] = false;
     });
     if (Object.keys(updates).length > 0) {
-      await fetch(`${DB_BASE}/visitors.json`, {
-        method: "PATCH",
-        body: JSON.stringify(updates)
-      });
+      await fetch(`${DB_BASE}/visitors.json`, { method: "PATCH", body: JSON.stringify(updates) });
     }
     await logAuditAction("🚫 Revoked ALL non-admin user permissions");
     await syncAllData();
@@ -1295,21 +1407,21 @@
     const baseOpts = {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+      plugins: { legend: { labels: { color: "#94a3b8", font: { size: 11 } } } },
       scales: {
-        x: { ticks: { color: "#64748b", maxTicksLimit: 6 }, grid: { color: "rgba(148,163,184,0.08)" } },
-        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } }
+        x: { ticks: { color: "#94a3b8", maxTicksLimit: 6 }, grid: { color: "rgba(148,163,184,0.10)" } },
+        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.10)" } }
       }
     };
 
     charts.tds = new Chart(document.getElementById("chartTds"), {
       type: "line",
-      data: { labels: [], datasets: [{ label: "TDS (ppm)", data: [], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.15)", fill: true, tension: 0.35 }] },
+      data: { labels: [], datasets: [{ label: "TDS (ppm)", data: [], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.18)", fill: true, tension: 0.35 }] },
       options: baseOpts
     });
     charts.ph = new Chart(document.getElementById("chartPh"), {
       type: "line",
-      data: { labels: [], datasets: [{ label: "Solution pH", data: [], borderColor: "#a855f7", backgroundColor: "rgba(168,85,247,0.15)", fill: true, tension: 0.35 }] },
+      data: { labels: [], datasets: [{ label: "Solution pH", data: [], borderColor: "#a855f7", backgroundColor: "rgba(168,85,247,0.18)", fill: true, tension: 0.35 }] },
       options: baseOpts
     });
     charts.temp = new Chart(document.getElementById("chartTemp"), {
@@ -1317,7 +1429,7 @@
       data: {
         labels: [],
         datasets: [
-          { label: "Water Temp (°C)", data: [], borderColor: "#38bdf8", tension: 0.35 },
+          { label: "Water Temp (°C)", data: [], borderColor: "#0ea5e9", tension: 0.35 },
           { label: "Air Temp (°C)", data: [], borderColor: "#f59e0b", tension: 0.35 }
         ]
       },
@@ -1325,7 +1437,7 @@
     });
     charts.hum = new Chart(document.getElementById("chartHum"), {
       type: "line",
-      data: { labels: [], datasets: [{ label: "Humidity (%)", data: [], borderColor: "#22d3ee", backgroundColor: "rgba(34,211,238,0.15)", fill: true, tension: 0.35 }] },
+      data: { labels: [], datasets: [{ label: "Humidity (%)", data: [], borderColor: "#06b6d4", backgroundColor: "rgba(6,182,212,0.18)", fill: true, tension: 0.35 }] },
       options: baseOpts
     });
   }
@@ -1354,7 +1466,6 @@
     charts.hum.data.datasets[0].data = sessionHistory.map(p => p.hum);
     charts.hum.update("none");
 
-    // Session Min / Max / Avg Summary
     const validTds = sessionHistory.map(p => p.tds).filter(n => !isNaN(n));
     const validPh = sessionHistory.map(p => p.ph).filter(n => !isNaN(n));
     if (validTds.length && validPh.length) {
@@ -1364,7 +1475,6 @@
         `TDS: Min ${Math.min(...validTds)} / Avg ${avgTds} / Max ${Math.max(...validTds)} ppm  •  pH: Min ${Math.min(...validPh).toFixed(2)} / Avg ${avgPh} / Max ${Math.max(...validPh).toFixed(2)}`;
     }
 
-    // Predictive Drift Check
     if (sessionHistory.length >= 6) {
       const first = sessionHistory[0];
       const last = sessionHistory[sessionHistory.length - 1];
@@ -1539,6 +1649,7 @@
   // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
     initCharts();
+    applyTheme();
     initCropPresets();
     updateHarvestTracker();
     initVisitorIdentity();
