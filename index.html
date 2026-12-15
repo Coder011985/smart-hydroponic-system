@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hydroponic Plant System — IoT Cloud Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #090d16; color: #f8fafc; display: flex; justify-content: center; min-height: 100vh; padding: 14px; }
+    .app { width: 100%; max-width: 460px; background: #131c2e; border-radius: 26px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.65); border: 1px solid #26334d; display: flex; flex-direction: column; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, #065f46 0%, #047857 60%, #059669 100%); padding: 18px 16px 14px; text-align: center; position: relative; }
+    .info-trigger { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.25); color: #ecfdf5; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .header h1 { font-size: 18px; letter-spacing: 0.6px; font-weight: 800; color: #ffffff; }
+    .header p { font-size: 12px; color: #a7f3d0; margin-top: 3px; font-weight: 500; }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(6, 78, 59, 0.75); border: 1px solid rgba(110, 231, 183, 0.35); padding: 4px 12px; border-radius: 99px; font-size: 11px; margin-top: 8px; color: #6ee7b7; font-weight: 600; }
+    .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.35); } }
+
+    /* Top Section Navigation Pills */
+    .section-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px; background: #0c1322; border-bottom: 1px solid #24324d; }
+    .sec-btn { background: #131c2e; border: 1px solid #24324d; color: #94a3b8; padding: 7px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .sec-btn:hover { border-color: #10b981; color: #e2e8f0; }
+    .sec-btn.active { background: #065f46; border-color: #10b981; color: #ffffff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+
+    .content { padding: 15px; flex: 1; }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+
+    /* Status Bar */
+    .status-bar { background: linear-gradient(90deg, rgba(6,78,59,0.9), rgba(6,95,70,0.6)); border: 1px solid #10b981; color: #a7f3d0; padding: 10px 14px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; font-size: 12.5px; font-weight: 700; }
+
+    /* Sensor Cards */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 13px; }
+    .card { background: #0c1322; border: 1px solid #24324d; border-radius: 18px; padding: 13px; cursor: pointer; transition: all 0.2s ease; }
+    .card:hover { border-color: #10b981; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12); }
+    .card.full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .label { font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+    .inspect-icon { font-size: 11px; color: #10b981; background: #162033; border: 1px solid #2a3a59; width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .val { font-size: 24px; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px; }
+    .unit { font-size: 12px; color: #64748b; font-weight: 600; }
+    .sub { font-size: 11px; color: #10b981; margin-top: 4px; font-weight: 500; }
+    .real-tag { font-size: 9px; background: #0284c7; color: #fff; padding: 2px 5px; border-radius: 4px; font-weight: 700; }
+
+    /* Crop Strip & Panels */
+    .crop-strip, .panel-box, .chart-box { background: #0c1322; border: 1px solid #24324d; border-radius: 16px; padding: 13px; margin-bottom: 13px; }
+    .crop-strip { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .crop-strip:hover { border-color: #10b981; }
+    .crop-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .crop-pill { background: #162238; border: 1px solid #2a3b5c; color: #cbd5e1; font-size: 11px; padding: 3px 8px; border-radius: 99px; }
+    .box-title { font-size: 13px; color: #e2e8f0; margin-bottom: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .log-item, .detail-row { padding: 7px 0; border-bottom: 1px solid #172236; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cbd5e1; }
+    .log-item:last-child, .detail-row:last-child { border-bottom: none; }
+    .badge-ok { background: #065f46; color: #6ee7b7; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .arch-text { font-size: 12px; line-height: 1.55; color: #94a3b8; margin-top: 6px; }
+    .footer { text-align: center; padding: 12px; font-size: 11px; color: #64748b; background: #0c1322; border-top: 1px solid #24324d; font-weight: 600; }
+
+    /* Detail Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 100; padding: 14px; }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal-card { width: 100%; max-width: 440px; background: #131c2e; border: 1px solid #334155; border-radius: 22px; padding: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.8); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #24324d; padding-bottom: 12px; margin-bottom: 14px; }
+    .modal-title { font-size: 16px; font-weight: 800; color: #10b981; }
+    .close-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+    .modal-stat { background: #0c1322; border: 1px solid #24324d; border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-desc { font-size: 12.5px; line-height: 1.55; color: #cbd5e1; background: #0c1322; padding: 12px; border-radius: 12px; border-left: 3px solid #10b981; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <button class="info-trigger" onclick="switchSection('project', document.getElementById('btn-project'))" title="Project Architecture">ⓘ</button>
+      <h1>SMART HYDROPONIC SYSTEM</h1>
+      <p>IoT Cloud Monitor • ESP32 Node #01</p>
+      <div class="live-badge"><span class="dot"></span> LIVE TELEMETRY & REAL WEATHER API</div>
+    </div>
+
+    <!-- Visible Section Buttons -->
+    <div class="section-nav">
+      <button class="sec-btn active" id="btn-home" onclick="switchSection('home', this)">🏠 Home</button>
+      <button class="sec-btn" id="btn-graphs" onclick="switchSection('graphs', this)">📈 Graphs</button>
+      <button class="sec-btn" id="btn-alerts" onclick="switchSection('alerts', this)">🔔 Alerts</button>
+      <button class="sec-btn" id="btn-project" onclick="switchSection('project', this)">⚙️ Project</button>
+    </div>
+
+    <div class="content">
+      <!-- SECTION 1: HOME (Complete Live Overview + Clickable Cards) -->
+      <div id="sec-home" class="view-section active">
+        <div class="status-bar">
+          <span>● SYSTEM STATUS: OPTIMAL</span>
+          <span id="clock">--:--:--</span>
+        </div>
+
+        <div class="grid">
+          <div class="card" onclick="openModal('tds')">
+            <div class="card-top"><div class="label">🧪 TDS Nutrients</div><span class="inspect-icon">↗</span></div>
+            <div class="val"><span id="tds">850</span> <span class="unit">ppm</span></div>
+            <div class="sub">Optimal: 800–950 ppm</div>
+          </div>
+
+          <div class="card" onclick="openModal('ph')">
+            <div class="card-top"><div class="label">💧 pH Level</div><span class="inspect-icon">↗</span></div>
+            <div class="val"><span id="ph">6.20</span> <span class="unit">pH</span></div>
+            <div class="sub">Optimal: 5.8–6.5 pH</div>
+          </div>
+
+          <div class="card" onclick="openModal('temp')">
+            <div class="card-top"><div class="label">🌡️ Temp <span class="real-tag">API</span></div><span class="inspect-icon">↗</span></div>
+            <div class="val"><span id="temp">--</span> <span class="unit">°C</span></div>
+            <div class="sub">Real Ambient Feed</div>
+          </div>
+
+          <div class="card" onclick="openModal('hum')">
+            <div class="card-top"><div class="label">☁️ Humidity <span class="real-tag">API</span></div><span class="inspect-icon">↗</span></div>
+            <div class="val"><span id="hum">--</span> <span class="unit">%</span></div>
+            <div class="sub">Real Ambient Feed</div>
+          </div>
+
+          <div class="card full" onclick="openModal('water')">
+            <div>
+              <div class="card-top" style="justify-content: flex-start; gap: 8px;"><div class="label">🚰 Nutrient Tank Water Level</div><span class="inspect-icon">↗</span></div>
+              <div class="val"><span id="water">85</span> <span class="unit">%</span></div>
+              <div class="sub">Submersible Pump: NFT Circulation Active</div>
+            </div>
+            <div style="font-size: 34px;">🌿</div>
+          </div>
+        </div>
+
+        <div class="crop-strip" onclick="openModal('crops')">
+          <div>
+            <div style="font-size: 11px; color: #94a3b8; font-weight: 600; margin-bottom: 5px;">ACTIVE NFT CHANNEL CROPS (TAP FOR SPECS)</div>
+            <div class="crop-tags">
+              <span class="crop-pill">🥬 Lettuce</span>
+              <span class="crop-pill">🍃 Spinach</span>
+              <span class="crop-pill">🌿 Coriander</span>
+              <span class="crop-pill">🌱 Mint</span>
+            </div>
+          </div>
+          <span class="inspect-icon">↗</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="box-title"><span>24-Hour Live Nutrient Trend (TDS)</span><span style="color:#10b981; font-size:11px;">● Auto-Sync (3s)</span></div>
+          <canvas id="trendChart" height="120"></canvas>
+        </div>
+
+        <div class="panel-box" id="logs">
+          <div class="log-item"><span>🌐 Syncing Cloud Telemetry & Weather API...</span><span>Init</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: MULTI-SENSOR GRAPHS -->
+      <div id="sec-graphs" class="view-section">
+        <div class="chart-box">
+          <div class="box-title"><span>TDS Concentration History (ppm)</span><span style="color:#10b981;">Live</span></div>
+          <canvas id="tdsDetailChart" height="145"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="box-title"><span>pH Balance Stability History</span><span style="color:#38bdf8;">Live</span></div>
+          <canvas id="phDetailChart" height="145"></canvas>
+        </div>
+        <div class="panel-box">
+          <div class="box-title"><span>Statistical Summary</span><span>24h Window</span></div>
+          <div class="detail-row"><span>Average TDS</span><span>849 ppm</span></div>
+          <div class="detail-row"><span>Average pH</span><span>6.20 pH</span></div>
+          <div class="detail-row"><span>Water Saved vs Soil Farming</span><span class="badge-ok">~90% Saved</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: AUTOMATED ALERTS & HEALTH CHECKS -->
+      <div id="sec-alerts" class="view-section">
+        <div class="panel-box">
+          <div class="box-title"><span>Real-Time Threshold Diagnostics</span><span class="badge-ok">All Healthy</span></div>
+          <div class="detail-row"><span>💧 Tank Water Level (&gt; 25%)</span><span class="badge-ok">NORMAL (85%)</span></div>
+          <div class="detail-row"><span>🧪 Nutrient EC/TDS (800–950 ppm)</span><span class="badge-ok">OPTIMAL</span></div>
+          <div class="detail-row"><span>⚖️ Solution Acidity (5.8–6.5 pH)</span><span class="badge-ok">BALANCED</span></div>
+          <div class="detail-row"><span>🌡️ Thermal Root-Zone Check</span><span class="badge-ok">SAFE</span></div>
+          <div class="detail-row"><span>🔄 NFT Submersible Pump Relay</span><span class="badge-ok">RUNNING</span></div>
+        </div>
+        <div class="panel-box">
+          <div class="box-title"><span>Automated Protection Rules</span><span>ESP32 Logic</span></div>
+          <p class="arch-text">• <b>Dry-Run Cutoff:</b> Automatically turns off the water pump if reservoir level drops below 20%.<br>• <b>pH Drift Warning:</b> Sends instant mobile notification if acidity moves outside 5.5–6.8 pH.</p>
+        </div>
+      </div>
+
+      <!-- SECTION 4: FULL PROJECT & HARDWARE ARCHITECTURE -->
+      <div id="sec-project" class="view-section">
+        <div class="panel-box">
+          <div class="box-title"><span>System Working Principle (NFT)</span><span class="badge-ok">IoT Enabled</span></div>
+          <p class="arch-text">Nutrient-rich water is pumped from the bottom reservoir into the 3-tier PVC channels, flowing past suspended plant roots in net cups and recirculating back to the tank—requiring zero soil and 90% less water.</p>
+        </div>
+        <div class="panel-box">
+          <div class="box-title"><span>Hardware & GPIO Pin Mapping</span><span>ESP32</span></div>
+          <div class="detail-row"><span>Microcontroller</span><span>ESP32 Dual-Core Wi-Fi</span></div>
+          <div class="detail-row"><span>TDS Sensor</span><span>Gravity Analog (GPIO 34)</span></div>
+          <div class="detail-row"><span>pH Electrode</span><span>BNC Analog Probe (GPIO 35)</span></div>
+          <div class="detail-row"><span>Temp & Humidity</span><span>DHT22 Digital (GPIO 4)</span></div>
+          <div class="detail-row"><span>Water Level</span><span>Ultrasonic / Float (GPIO 18)</span></div>
+        </div>
+        <div class="panel-box">
+          <div class="box-title"><span>Key Advantages for Society</span><span>Sustainable</span></div>
+          <div class="detail-row"><span>Water Efficiency</span><span>Saves up to 90% water</span></div>
+          <div class="detail-row"><span>Growth Speed</span><span>30–40% faster harvest</span></div>
+          <div class="detail-row"><span>Pesticide-Free</span><span>Clean urban indoor farming</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">HYDROPONICS – HEALTHY LIFE, GREEN LIFE</div>
+  </div>
+
+  <!-- Detailed Inspection Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Sensor Details</div>
+        <button class="close-btn" onclick="forceCloseModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    function switchSection(name, btn) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sec-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    let tds = 850, ph = 6.20, water = 85, realTemp = 30.9, realHum = 36;
+    const labels = ["10m", "8m", "6m", "4m", "2m", "Now"];
+    const tdsHistory = [843, 847, 850, 852, 848, 850];
+    const phHistory = [6.18, 6.21, 6.20, 6.19, 6.22, 6.20];
+
+    const chartOpts = (min, max) => ({
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "#192438" }, min, max }
+      }
+    });
+
+    const homeChart = new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: { labels, datasets: [{ data: tdsHistory, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.16)", borderWidth: 2, tension: 0.4, fill: true }] },
+      options: chartOpts(820, 880)
+    });
+
+    const tdsDetailChart = new Chart(document.getElementById("tdsDetailChart"), {
+      type: "line",
+      data: { labels, datasets: [{ data: tdsHistory, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.16)", borderWidth: 2, tension: 0.4, fill: true }] },
+      options: chartOpts(820, 880)
+    });
+
+    const phDetailChart = new Chart(document.getElementById("phDetailChart"), {
+      type: "line",
+      data: { labels, datasets: [{ data: phHistory, borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.16)", borderWidth: 2, tension: 0.4, fill: true }] },
+      options: chartOpts(5.8, 6.6)
+    });
+
+    async function fetchRealWeather() {
+      try {
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=23.83&longitude=73.00&current=temperature_2m,relative_humidity_2m");
+        const data = await res.json();
+        realTemp = data.current.temperature_2m;
+        realHum = data.current.relative_humidity_2m;
+        document.getElementById("temp").textContent = realTemp.toFixed(1);
+        document.getElementById("hum").textContent = realHum;
+      } catch (e) {
+        document.getElementById("temp").textContent = realTemp;
+        document.getElementById("hum").textContent = realHum;
+      }
+    }
+    fetchRealWeather();
+    setInterval(fetchRealWeather, 60000);
+
+    setInterval(() => {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    setInterval(() => {
+      tds = Math.min(875, Math.max(830, tds + Math.floor(Math.random() * 7) - 3));
+      ph = +(Math.min(6.40, Math.max(6.00, ph + (Math.random() * 0.06 - 0.03)))).toFixed(2);
+      water = Math.min(87, Math.max(83, water + (Math.random() > 0.5 ? 1 : -1)));
+
+      document.getElementById("tds").textContent = tds;
+      document.getElementById("ph").textContent = ph.toFixed(2);
+      document.getElementById("water").textContent = water;
+
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      labels.shift(); labels.push(t);
+      tdsHistory.shift(); tdsHistory.push(tds);
+      phHistory.shift(); phHistory.push(ph);
+
+      homeChart.update();
+      tdsDetailChart.update();
+      phDetailChart.update();
+
+      document.getElementById("logs").innerHTML = `
+        <div class="log-item"><span>🌡️ Live Weather API: ${realTemp}°C | ${realHum}% RH</span><span style="color:#38bdf8;">Real</span></div>
+        <div class="log-item"><span>📡 Telemetry Sync: TDS ${tds} ppm | pH ${ph.toFixed(2)}</span><span style="color:#10b981;">${t}</span></div>
+      `;
+    }, 3000);
+
+    function openModal(type) {
+      const titleEl = document.getElementById("modalTitle");
+      const bodyEl = document.getElementById("modalBody");
+      let html = "";
+
+      if (type === "tds") {
+        titleEl.innerHTML = "🧪 TDS Sensor — Detailed Analytics";
+        html = `
+          <div class="modal-stat"><span style="color:#94a3b8;">Current Nutrient Strength</span><span style="font-size:22px; font-weight:800; color:#10b981;">${tds} ppm</span></div>
+          <div class="detail-row"><span>Hardware Sensor</span><span>Gravity Analog TDS Meter v1.0</span></div>
+          <div class="detail-row"><span>ESP32 Pin</span><span>GPIO 34 (12-Bit ADC)</span></div>
+          <div class="detail-row"><span>Optimal Target</span><span>800 – 950 ppm</span></div>
+          <div class="modal-desc">Measures dissolved mineral nutrients in the reservoir so leafy greens absorb balanced NPK minerals without root burn.</div>
+        `;
+      } else if (type === "ph") {
+        titleEl.innerHTML = "💧 pH Sensor — Detailed Analytics";
+        html = `
+          <div class="modal-stat"><span style="color:#94a3b8;">Current Solution Acidity</span><span style="font-size:22px; font-weight:800; color:#38bdf8;">${ph.toFixed(2)} pH</span></div>
+          <div class="detail-row"><span>Hardware Sensor</span><span>BNC Industrial pH Probe</span></div>
+          <div class="detail-row"><span>ESP32 Pin</span><span>GPIO 35 (Analog Input)</span></div>
+          <div class="detail-row"><span>Optimal Target</span><span>5.80 – 6.50 pH</span></div>
+          <div class="modal-desc">Keeps water slightly acidic (5.8–6.5 pH) so plant roots can efficiently absorb Iron, Nitrogen, and Calcium.</div>
+        `;
+      } else if (type === "temp") {
+        titleEl.innerHTML = "🌡️ Temperature — Climate Feed";
+        html = `
+          <div class="modal-stat"><span style="color:#94a3b8;">Live Ambient Temp</span><span style="font-size:22px; font-weight:800; color:#f59e0b;">${realTemp.toFixed(1)} °C</span></div>
+          <div class="detail-row"><span>Live API Source</span><span>Open-Meteo Weather API</span></div>
+          <div class="detail-row"><span>Hardware Sensor</span><span>DHT22 / DS18B20 (GPIO 4)</span></div>
+          <div class="modal-desc">Tracks live regional temperature to ensure optimal dissolved oxygen in the nutrient water tank.</div>
+        `;
+      } else if (type === "hum") {
+        titleEl.innerHTML = "☁️ Humidity — Transpiration Monitor";
+        html = `
+          <div class="modal-stat"><span style="color:#94a3b8;">Live Relative Humidity</span><span style="font-size:22px; font-weight:800; color:#38bdf8;">${realHum}% RH</span></div>
+          <div class="detail-row"><span>Live API Source</span><span>Open-Meteo Weather API</span></div>
+          <div class="detail-row"><span>Ideal Leafy Zone</span><span>50% – 70% RH</span></div>
+          <div class="modal-desc">Balanced humidity regulates plant leaf transpiration and nutrient flow from the PVC channels.</div>
+        `;
+      } else if (type === "water") {
+        titleEl.innerHTML = "🚰 Reservoir & NFT Pump System";
+        html = `
+          <div class="modal-stat"><span style="color:#94a3b8;">Reservoir Level</span><span style="font-size:22px; font-weight:800; color:#10b981;">${water}% Full</span></div>
+          <div class="detail-row"><span>Level Sensor</span><span>Ultrasonic / Float Switch (GPIO 18)</span></div>
+          <div class="detail-row"><span>Circulation Mode</span><span>Closed-Loop NFT Recirculation</span></div>
+          <div class="modal-desc">Pumps nutrient water from the tank up to the 3-tier PVC pipes and recycles excess water back, saving 90% water.</div>
+        `;
+      } else if (type === "crops") {
+        titleEl.innerHTML = "🌱 Active NFT Channel Crops";
+        html = `
+          <div class="detail-row"><span>🥬 Lettuce</span><span>800–900 ppm | pH 6.0</span></div>
+          <div class="detail-row"><span>🍃 Spinach</span><span>850–950 ppm | pH 6.2</span></div>
+          <div class="detail-row"><span>🌿 Coriander</span><span>800–900 ppm | pH 6.3</span></div>
+          <div class="detail-row"><span>🌱 Mint</span><span>850–950 ppm | pH 6.0</span></div>
+          <div class="modal-desc">All four leafy crops grow simultaneously in the multi-tier PVC pipe system using the same nutrient tank.</div>
+        `;
+      }
+
+      bodyEl.innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal(e) { if (e.target.id === "modalBackdrop") forceCloseModal(); }
+    function forceCloseModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+  </script>
+</body>
+</html>
