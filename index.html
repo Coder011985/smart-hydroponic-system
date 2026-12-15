@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#070b14" id="metaThemeColor" />
-  <title>Smart Hydroponic System — IoT Command Center</title>
+  <title>Smart Hydroponic System — Unified Command Center</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
@@ -12,7 +12,7 @@
       --bg-grad: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
                  radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 40%),
                  radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.10), transparent 45%);
-      --card: rgba(17, 24, 39, 0.82);
+      --card: rgba(17, 24, 39, 0.84);
       --card-solid: #111827;
       --sub-box: #0f172a;
       --border: rgba(148, 163, 184, 0.18);
@@ -36,7 +36,7 @@
       --bg-grad: radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.18), transparent 38%),
                  radial-gradient(circle at 90% 15%, rgba(14, 165, 233, 0.18), transparent 42%),
                  radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.12), transparent 45%);
-      --card: rgba(255, 255, 255, 0.90);
+      --card: rgba(255, 255, 255, 0.92);
       --card-solid: #ffffff;
       --sub-box: #f1f5f9;
       --border: rgba(15, 23, 42, 0.10);
@@ -55,138 +55,120 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
     body {
       background-color: var(--bg);
       background-image: var(--bg-grad);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 44px;
+      padding-bottom: 50px;
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    .app-shell { max-width: 1340px; margin: 0 auto; padding: 14px 16px; }
+    .app-shell { max-width: 1360px; margin: 0 auto; padding: 14px 16px; }
 
-    /* Top Header */
+    /* Sticky Top Header + Quick Jump Bar */
     .topbar {
+      position: sticky; top: 10px; z-index: 90;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 14px 18px; border-radius: var(--radius);
-      background: var(--card); backdrop-filter: blur(16px);
+      gap: 10px; padding: 12px 16px; border-radius: var(--radius);
+      background: var(--card); backdrop-filter: blur(18px);
       border: 1px solid var(--border); box-shadow: var(--shadow);
-      margin-bottom: 14px; transition: all 0.35s ease;
+      margin-bottom: 12px; transition: all 0.35s ease;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
-      width: 44px; height: 44px; border-radius: 14px;
+      width: 42px; height: 42px; border-radius: 13px;
       background: linear-gradient(135deg, #10b981, #0ea5e9, #8b5cf6);
       background-size: 200% 200%;
       animation: gradientShift 6s ease infinite;
-      display: grid; place-items: center; font-size: 1.4rem;
+      display: grid; place-items: center; font-size: 1.35rem;
       box-shadow: 0 6px 20px var(--accent-glow);
     }
     @keyframes gradientShift {
       0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
     }
-    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
-    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; }
+    .brand p { font-size: 0.75rem; color: var(--muted); }
 
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .status-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
       background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.4);
     }
-    .status-pill.sim {
-      background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4);
-    }
-    .status-pill.offline {
-      background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.4);
-    }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: currentColor;
-      animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(1.4); }
-    }
+    .status-pill.sim { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .status-pill.offline { background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.4); } }
 
     .chip-btn {
-      padding: 7px 11px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--sub-box); color: var(--text);
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s, background-color 0.3s;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
     }
-    .chip-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .chip-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
     .chip-btn.admin-active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: var(--purple); }
     .chip-btn.voice-listening { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
 
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+    /* Quick-Jump Section Bar */
+    .quick-nav {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
       scrollbar-width: none;
     }
-    .nav-tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      padding: 10px 16px; border-radius: 13px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 0.85rem; font-weight: 700;
-      cursor: pointer; white-space: nowrap; transition: all 0.25s ease;
+    .quick-nav::-webkit-scrollbar { display: none; }
+    .jump-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); text-decoration: none;
+      font-size: 0.8rem; font-weight: 700; white-space: nowrap; transition: 0.2s;
     }
-    .tab-btn:hover { color: var(--text); transform: translateY(-1px); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.20));
-      color: var(--text); border-color: var(--accent);
-      box-shadow: 0 6px 18px var(--accent-glow);
-    }
+    .jump-pill:hover { border-color: var(--accent); background: rgba(16, 185, 129, 0.14); }
+    .jump-pill.admin-pill { border-color: rgba(168, 85, 247, 0.45); color: var(--purple); }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: panelSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes panelSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Section Headers */
+    .section-heading {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 22px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
     }
+    .section-heading h2 { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.3px; }
+    .section-heading span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
     /* Banners */
     .advisor-banner {
       padding: 12px 16px; border-radius: 14px; margin-bottom: 16px;
       background: rgba(16, 185, 129, 0.13); border: 1px solid rgba(16, 185, 129, 0.38);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 0.86rem; font-weight: 600; transition: all 0.3s ease;
+      font-size: 0.86rem; font-weight: 600;
     }
     .advisor-banner.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
     .advisor-banner.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
 
-    /* Balanced Responsive Grids (3x2 on desktop for 6 cards, 2x2 for 4 cards) */
-    .grid-sensors {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px;
+    /* Balanced Responsive Grids */
+    .grid-sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    @media (max-width: 1024px) {
+      .grid-sensors, .grid-3 { grid-template-columns: repeat(2, 1fr); }
     }
-    .grid-2 {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px;
-    }
-    @media (max-width: 960px) {
-      .grid-sensors { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .grid-sensors, .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 660px) {
+      .grid-sensors, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
+    /* Cards & Click-to-Inspect Cue */
     .card {
       background: var(--card); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 16px; position: relative; overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.35s ease;
-      animation: cardPop 0.4s ease backwards;
-    }
-    @keyframes cardPop {
-      from { opacity: 0; transform: scale(0.97) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
       background: linear-gradient(90deg, var(--accent), var(--blue));
-      opacity: 0.85;
     }
     .card.accent-emerald::before { background: linear-gradient(90deg, #10b981, #34d399); }
     .card.accent-purple::before  { background: linear-gradient(90deg, #a855f7, #ec4899); }
@@ -196,7 +178,12 @@
 
     .card.clickable { cursor: pointer; }
     .card.clickable:hover { transform: translateY(-4px); border-color: var(--blue); }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .inspect-badge {
+      font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;
+      background: var(--sub-box); color: var(--blue); border: 1px solid var(--border); font-weight: 700;
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .card-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .card-val { font-size: 1.95rem; font-weight: 800; color: var(--text); line-height: 1.15; transition: transform 0.2s ease; }
     .val-bump { transform: scale(1.06); }
@@ -212,7 +199,6 @@
       background: conic-gradient(var(--accent) calc(var(--score, 90) * 1%), rgba(148,163,184,0.22) 0);
       display: grid; place-items: center; position: relative;
       box-shadow: 0 0 18px var(--accent-glow);
-      transition: background 0.5s ease;
     }
     .gauge-ring::after {
       content: attr(data-label); width: 66px; height: 66px; border-radius: 50%;
@@ -225,10 +211,7 @@
       padding: 12px; border-radius: 14px; background: var(--sub-box);
       border: 1px solid var(--border); transition: box-shadow 0.3s ease, border-color 0.3s ease;
     }
-    .actuator-box.active-glow {
-      border-color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
+    .actuator-box.active-glow { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
     .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .seg-btn {
       padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border);
@@ -249,12 +232,10 @@
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.55);
       background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(220,38,38,0.32));
       color: var(--danger); font-weight: 800; font-size: 0.88rem; cursor: pointer; margin-top: 12px;
-      transition: transform 0.2s, opacity 0.2s;
     }
-    .emergency-btn:hover:not(:disabled) { transform: scale(1.01); }
     .emergency-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    /* SVG Schematic & Animated Water Waves */
+    /* SVG Schematic */
     .schematic-box {
       width: 100%; overflow-x: auto; background: var(--schematic-bg);
       border-radius: 14px; padding: 10px; border: 1px solid var(--border);
@@ -263,10 +244,7 @@
     .flow-active { animation: dashFlow 0.75s linear infinite; stroke: #0ea5e9; }
     @keyframes dashFlow { to { stroke-dashoffset: -28; } }
     .wave-anim { animation: waveMove 3s ease-in-out infinite alternate; }
-    @keyframes waveMove {
-      from { transform: translateX(-8px); }
-      to { transform: translateX(8px); }
-    }
+    @keyframes waveMove { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
 
     /* Forms, Sliders, Tables */
     input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0; }
@@ -277,9 +255,8 @@
     .btn-primary {
       padding: 9px 14px; border-radius: 10px; border: none;
       background: linear-gradient(135deg, #10b981, #0284c7); color: #fff;
-      font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer;
     }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
     .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-danger {
       padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.45);
@@ -290,25 +267,33 @@
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 700; }
 
-    /* Charts */
-    .chart-wrap { position: relative; height: 240px; width: 100%; margin-top: 10px; }
+    .chart-wrap { position: relative; height: 225px; width: 100%; margin-top: 8px; }
 
-    /* Modal */
+    /* Deep-Dive Detail Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(8px);
       display: none; place-items: center; padding: 16px; z-index: 1000;
     }
     .modal-backdrop.open { display: grid; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .modal-card {
-      background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 18px;
-      max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      background: var(--card-solid); color: var(--text); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
     }
+    .detail-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0;
+    }
+    .detail-stat {
+      padding: 10px; border-radius: 12px; background: var(--sub-box); border: 1px solid var(--border);
+      text-align: center;
+    }
+    .detail-stat span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .detail-stat strong { font-size: 1.05rem; color: var(--text); }
 
     @media print {
       body { background: #fff !important; color: #000 !important; }
-      .topbar, .nav-tabs, .no-print { display: none !important; }
-      .tab-panel { display: block !important; }
+      .topbar, .quick-nav, .no-print { display: none !important; }
       .card { border: 1px solid #ccc; background: #fff !important; color: #000 !important; break-inside: avoid; }
     }
   </style>
@@ -316,7 +301,7 @@
 <body>
 <div class="app-shell">
 
-  <!-- TOP HEADER -->
+  <!-- STICKY TOP HEADER -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">🌱</div>
@@ -341,13 +326,14 @@
     </div>
   </header>
 
-  <!-- NAVIGATION TABS -->
-  <nav class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('tab-dashboard', this)" data-i18n="tabDash">📊 Live Dashboard</button>
-    <button class="tab-btn" onclick="switchTab('tab-controls', this)" data-i18n="tabCtrl">🎛️ Controls & Automation</button>
-    <button class="tab-btn" onclick="switchTab('tab-graphs', this)" data-i18n="tabGraph">📈 Real-Time Graphs</button>
-    <button class="tab-btn" onclick="switchTab('tab-agronomy', this)" data-i18n="tabAgro">🌿 Crop & Calculators</button>
-    <button class="tab-btn" onclick="switchTab('tab-admin', this)" data-i18n="tabAdmin">🛡️ Admin & System</button>
+  <!-- ONE-CLICK SECTION QUICK-JUMP BAR -->
+  <nav class="quick-nav">
+    <a class="jump-pill" href="#sec-sensors" data-i18n="navSensors">📊 Live Sensors</a>
+    <a class="jump-pill" href="#sec-controls" data-i18n="navControls">🎛️ Pump & Fan Controls</a>
+    <a class="jump-pill" href="#sec-graphs" data-i18n="navGraphs">📈 Live Graphs</a>
+    <a class="jump-pill" href="#sec-crop" data-i18n="navCrop">🌿 Crop & Calculators</a>
+    <a class="jump-pill" href="#sec-automation" data-i18n="navAuto">⚙️ Automation & Calibration</a>
+    <a class="jump-pill admin-pill" href="#sec-admin" data-i18n="navAdmin">🛡️ Admin & IP Console</a>
   </nav>
 
   <!-- SMART ADVISOR & PREDICTIVE DRIFT BANNER -->
@@ -357,384 +343,406 @@
   </div>
 
   <!-- =========================================================
-       TAB 1: LIVE DASHBOARD (3x2 Balanced Sensor Grid)
+       SECTION 1: ALL 6 LIVE SENSORS (TAP ANY CARD FOR DEEP-DIVE)
        ========================================================= -->
-  <section id="tab-dashboard" class="tab-panel active">
-    <div class="grid-sensors">
-      <!-- 1. Health Score Card -->
-      <div class="card accent-emerald">
-        <div class="card-header">
-          <span class="card-title" data-i18n="healthScore">Plant Health Score</span>
-          <span id="activeCropBadge" style="font-size:0.75rem; color:var(--accent); font-weight:800;">Lettuce</span>
-        </div>
-        <div class="health-wrap">
-          <div id="healthGauge" class="gauge-ring" style="--score: 92" data-label="92%"></div>
-          <div>
-            <div id="healthStatusLabel" style="font-weight:800; font-size:1rem; color:var(--accent);">Optimal Growth</div>
-            <div id="vpdSummary" style="font-size:0.78rem; color:var(--muted); margin-top:4px;">VPD: -- kPa • O₂: Good</div>
-            <div id="hotspotSummary" style="font-size:0.75rem; color:var(--blue); font-weight:600; margin-top:4px;">Wi-Fi: --</div>
-          </div>
-        </div>
-      </div>
+  <div id="sec-sensors" class="section-heading">
+    <h2 data-i18n="secSensorsTitle">📊 Real-Time Telemetry & Plant Health</h2>
+    <span data-i18n="tapHint">Tap any card for zoomed chart, stats & GPIO details</span>
+  </div>
 
-      <!-- 2. TDS / EC Card -->
-      <div class="card accent-emerald clickable" onclick="inspectSensor('tds')">
-        <div class="card-header">
-          <span class="card-title" id="tdsCardTitle" data-i18n="cardTds">Nutrient TDS</span>
-          <span>🧪</span>
-        </div>
-        <div class="card-val"><span id="valTds">--</span> <span class="card-unit" id="unitTds">ppm</span></div>
-        <div class="card-sub" id="subTds">Target: 800 – 950 ppm</div>
+  <div class="grid-sensors">
+    <!-- 1. Health Score Card -->
+    <div class="card accent-emerald clickable" onclick="openDeepDive('health')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="healthScore">Plant Health Score</span>
+        <span class="inspect-badge" id="activeCropBadge">Lettuce • Details ↗</span>
       </div>
-
-      <!-- 3. Solution pH Card -->
-      <div class="card accent-purple clickable" onclick="inspectSensor('ph')">
-        <div class="card-header">
-          <span class="card-title" data-i18n="cardPh">Solution pH</span>
-          <span>⚗️</span>
+      <div class="health-wrap">
+        <div id="healthGauge" class="gauge-ring" style="--score: 92" data-label="92%"></div>
+        <div>
+          <div id="healthStatusLabel" style="font-weight:800; font-size:1rem; color:var(--accent);">Optimal Growth</div>
+          <div id="vpdSummary" style="font-size:0.78rem; color:var(--muted); margin-top:4px;">VPD: -- kPa • O₂: Good</div>
+          <div id="hotspotSummary" style="font-size:0.75rem; color:var(--blue); font-weight:600; margin-top:4px;">Wi-Fi: --</div>
         </div>
-        <div class="card-val"><span id="valPh">--</span> <span class="card-unit">pH</span></div>
-        <div class="card-sub" id="subPh">Target: 5.5 – 6.5 pH</div>
-      </div>
-
-      <!-- 4. Water Temperature Card -->
-      <div class="card accent-cyan clickable" onclick="inspectSensor('waterTemp')">
-        <div class="card-header">
-          <span class="card-title" data-i18n="cardWaterTemp">Water Temp (DS18B20)</span>
-          <span>🌡️</span>
-        </div>
-        <div class="card-val"><span id="valWaterTemp">--</span> <span class="card-unit">°C</span></div>
-        <div class="card-sub" id="subWaterTemp">Optimal: 18 – 25 °C</div>
-      </div>
-
-      <!-- 5. Air Temp & Humidity Card -->
-      <div class="card accent-amber clickable" onclick="inspectSensor('air')">
-        <div class="card-header">
-          <span class="card-title" data-i18n="cardAir">Grow Zone Air (DHT11)</span>
-          <span>🌤️</span>
-        </div>
-        <div class="card-val"><span id="valAirTemp">--</span><span class="card-unit">°C</span> / <span id="valHumidity">--</span><span class="card-unit">%</span></div>
-        <div class="card-sub" id="subAir"><span data-i18n="outdoorLbl">Outdoor:</span> <span id="outdoorWeather">--</span></div>
-      </div>
-
-      <!-- 6. Reservoir Level Card -->
-      <div class="card accent-blue clickable" onclick="inspectSensor('waterLevel')">
-        <div class="card-header">
-          <span class="card-title" data-i18n="cardLevel">Reservoir Level</span>
-          <span>💧</span>
-        </div>
-        <div class="card-val" id="valWaterStatus" style="font-size:1.45rem; padding-top:4px;">--</div>
-        <div class="card-sub" id="subWaterStatus" data-i18n="floatSub">Float Switch (GPIO 18)</div>
       </div>
     </div>
 
-    <!-- Quick Relay Controls + Live Animated SVG Schematic -->
-    <div class="grid-2">
-      <div class="card accent-blue">
-        <div class="card-header">
-          <span class="card-title" data-i18n="quickCtrlTitle">Quick Actuator Control (2 Relays)</span>
-          <span id="permStatusTag" style="font-size:0.75rem; font-weight:700; color:var(--amber);">🔒 Locked (View-Only)</span>
-        </div>
-
-        <div id="pumpActuatorBox" class="actuator-box" style="margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><span id="pumpSpin" class="spin-icon">💧</span> <strong data-i18n="pumpName">Water Pump</strong> (Relay 1 • G26)</span>
-            <span id="pumpLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
-          </div>
-          <div id="dryRunWarning" style="display:none; color:var(--danger); font-size:0.78rem; margin-top:4px; font-weight:700;" data-i18n="dryRunWarn">
-            ⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ctrl-input" id="btnPumpAUTO" onclick="sendDeviceCommand('pumpMode','AUTO')">AUTO</button>
-            <button class="seg-btn ctrl-input" id="btnPumpON" onclick="sendDeviceCommand('pumpMode','ON')">ON</button>
-            <button class="seg-btn ctrl-input" id="btnPumpOFF" onclick="sendDeviceCommand('pumpMode','OFF')">OFF</button>
-          </div>
-        </div>
-
-        <div id="fanActuatorBox" class="actuator-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><span id="fanSpin" class="spin-icon">🌀</span> <strong data-i18n="fanName">Cooling Fan</strong> (Relay 3 • G14)</span>
-            <span id="fanLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn ctrl-input" id="btnFanAUTO" onclick="sendDeviceCommand('fanMode','AUTO')">AUTO</button>
-            <button class="seg-btn ctrl-input" id="btnFanON" onclick="sendDeviceCommand('fanMode','ON')">ON</button>
-            <button class="seg-btn ctrl-input" id="btnFanOFF" onclick="sendDeviceCommand('fanMode','OFF')">OFF</button>
-          </div>
-        </div>
-
-        <button class="emergency-btn ctrl-input" onclick="emergencyAllOff()" data-i18n="emergencyBtn">🛑 EMERGENCY ALL-OFF (Pump & Fan)</button>
+    <!-- 2. TDS / EC Card -->
+    <div class="card accent-emerald clickable" onclick="openDeepDive('tds')">
+      <div class="card-header">
+        <span class="card-title" id="tdsCardTitle" data-i18n="cardTds">Nutrient TDS</span>
+        <span class="inspect-badge">GPIO 34 • Details ↗</span>
       </div>
-
-      <!-- Animated SVG System Schematic -->
-      <div class="card accent-cyan">
-        <div class="card-header">
-          <span class="card-title" data-i18n="schematicTitle">Live NFT System Schematic</span>
-          <span style="font-size:0.75rem; color:var(--muted);" data-i18n="schematicSub">Animated Water Wave & Airflow</span>
-        </div>
-        <div class="schematic-box">
-          <svg viewBox="0 0 520 215" width="100%" height="198">
-            <rect x="40" y="22" width="440" height="38" rx="12" fill="#0f766e" stroke="#10b981" stroke-width="2"/>
-            <text x="60" y="46" fill="#ecfdf5" font-size="12" font-weight="bold">🌱 NFT PVC Grow Channel (Lettuce / Herbs)</text>
-            <path id="svgSupplyPipe" d="M 110 145 L 110 60" fill="none" stroke-width="6" class="flow-line"/>
-            <path id="svgDrainPipe" d="M 410 60 L 410 145" fill="none" stroke-width="6" class="flow-line"/>
-            <rect x="65" y="135" width="390" height="66" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2.5"/>
-            <g clip-path="url(#tankClip)">
-              <rect id="svgWaterFill" x="67" y="154" width="386" height="45" fill="rgba(14, 165, 233, 0.35)"/>
-              <path class="wave-anim" d="M 55 154 Q 130 146 205 154 T 355 154 T 475 154 L 475 202 L 55 202 Z" fill="rgba(56, 189, 248, 0.32)"/>
-            </g>
-            <clipPath id="tankClip">
-              <rect x="67" y="137" width="386" height="62" rx="10"/>
-            </clipPath>
-            <text x="85" y="179" fill="#f0f9ff" font-size="12" font-weight="bold" id="svgTankLabel">Reservoir Tank • TDS: -- ppm | pH: --</text>
-            <rect x="195" y="76" width="130" height="42" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
-            <text x="212" y="102" fill="#f8fafc" font-size="12" font-weight="bold" id="svgFanLabel">🌀 Fan: IDLE</text>
-          </svg>
-        </div>
-      </div>
+      <div class="card-val"><span id="valTds">--</span> <span class="card-unit" id="unitTds">ppm</span></div>
+      <div class="card-sub" id="subTds">Target: 800 – 950 ppm</div>
     </div>
-  </section>
+
+    <!-- 3. Solution pH Card -->
+    <div class="card accent-purple clickable" onclick="openDeepDive('ph')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="cardPh">Solution pH</span>
+        <span class="inspect-badge">GPIO 35 • Details ↗</span>
+      </div>
+      <div class="card-val"><span id="valPh">--</span> <span class="card-unit">pH</span></div>
+      <div class="card-sub" id="subPh">Target: 5.5 – 6.5 pH</div>
+    </div>
+
+    <!-- 4. Water Temperature Card -->
+    <div class="card accent-cyan clickable" onclick="openDeepDive('waterTemp')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="cardWaterTemp">Water Temp (DS18B20)</span>
+        <span class="inspect-badge">GPIO 4 • Details ↗</span>
+      </div>
+      <div class="card-val"><span id="valWaterTemp">--</span> <span class="card-unit">°C</span></div>
+      <div class="card-sub" id="subWaterTemp">Optimal: 18 – 25 °C</div>
+    </div>
+
+    <!-- 5. Air Temp & Humidity Card -->
+    <div class="card accent-amber clickable" onclick="openDeepDive('air')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="cardAir">Grow Zone Air (DHT11)</span>
+        <span class="inspect-badge">GPIO 23 • Details ↗</span>
+      </div>
+      <div class="card-val"><span id="valAirTemp">--</span><span class="card-unit">°C</span> / <span id="valHumidity">--</span><span class="card-unit">%</span></div>
+      <div class="card-sub" id="subAir"><span data-i18n="outdoorLbl">Outdoor:</span> <span id="outdoorWeather">--</span></div>
+    </div>
+
+    <!-- 6. Reservoir Level Card -->
+    <div class="card accent-blue clickable" onclick="openDeepDive('waterLevel')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="cardLevel">Reservoir Level</span>
+        <span class="inspect-badge">GPIO 18 • Details ↗</span>
+      </div>
+      <div class="card-val" id="valWaterStatus" style="font-size:1.45rem; padding-top:4px;">--</div>
+      <div class="card-sub" id="subWaterStatus" data-i18n="floatSub">Float Switch Protection</div>
+    </div>
+  </div>
 
   <!-- =========================================================
-       TAB 2: CONTROLS & DAY/NIGHT AUTOMATION SETTINGS
+       SECTION 2: ACTUATOR CONTROLS + LIVE SVG SCHEMATIC
        ========================================================= -->
-  <section id="tab-controls" class="tab-panel">
-    <div class="grid-2">
-      <div class="card accent-amber">
-        <div class="card-header">
-          <span class="card-title" data-i18n="dayNightTitle">Day / Night Automation Profiles</span>
-          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">Auto-Synced</span>
-        </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;" data-i18n="dayNightDesc">
-          ESP32 reads these thresholds from Firebase (/settings) automatically—no USB re-flashing needed.
-        </p>
+  <div id="sec-controls" class="section-heading">
+    <h2 data-i18n="secControlsTitle">🎛️ Hardware Actuators & Live Flow Schematic</h2>
+    <span id="permStatusTag" style="color:var(--amber);">🔒 Locked (View-Only)</span>
+  </div>
 
-        <label style="font-size:0.82rem; font-weight:600;"><span data-i18n="dayFanLbl">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):</span> <strong id="lblDayFan">30</strong> °C</label>
-        <input type="range" min="25" max="38" step="0.5" value="30" id="setDayFanTemp" oninput="document.getElementById('lblDayFan').textContent=this.value" />
-
-        <label style="font-size:0.82rem; font-weight:600;"><span data-i18n="nightFanLbl">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):</span> <strong id="lblNightFan">28</strong> °C</label>
-        <input type="range" min="22" max="35" step="0.5" value="28" id="setNightFanTemp" oninput="document.getElementById('lblNightFan').textContent=this.value" />
-
-        <label style="font-size:0.82rem; font-weight:600;" data-i18n="pumpCycleLbl">💧 Pump Cycle Mode:</label>
-        <select id="setPumpSchedule">
-          <option value="continuous">Continuous Circulation (24/7 NFT Flow)</option>
-          <option value="15on45off">15 min ON / 45 min OFF (Energy Saver)</option>
-          <option value="30on30off">30 min ON / 30 min OFF (Balanced)</option>
-        </select>
-
-        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveAutomationSettings()" data-i18n="saveAutoBtn">
-          💾 Save Automation Settings to Firebase
-        </button>
+  <div class="grid-2">
+    <div class="card accent-blue">
+      <div class="card-header">
+        <span class="card-title" data-i18n="quickCtrlTitle">2-Relay Hardware Control</span>
+        <button class="chip-btn" onclick="openDeepDive('wiring')" data-i18n="wiringBtn">🔌 View GPIO Pinout</button>
       </div>
 
-      <div class="card accent-purple">
-        <div class="card-header">
-          <span class="card-title" data-i18n="calibTitle">Remote Sensor Calibration & Diagnostics</span>
-          <span style="font-size:0.78rem; color:var(--blue); font-weight:700;">Live Trim</span>
+      <div id="pumpActuatorBox" class="actuator-box" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span><span id="pumpSpin" class="spin-icon">💧</span> <strong data-i18n="pumpName">Water Pump</strong> (Relay 1 • G26)</span>
+          <span id="pumpLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
         </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;" data-i18n="calibDesc">
-          Trim probe offsets live if pH or TDS drifts slightly over time.
-        </p>
-
-        <label style="font-size:0.82rem; font-weight:600;" data-i18n="phOffsetLbl">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
-        <input type="number" step="0.05" min="-1.5" max="1.5" value="0.00" id="setPhOffset" />
-
-        <label style="font-size:0.82rem; font-weight:600; margin-top:10px; display:block;" data-i18n="tdsFactorLbl">TDS Calibration Multiplier (Default 1.00):</label>
-        <input type="number" step="0.02" min="0.5" max="1.5" value="1.00" id="setTdsFactor" />
-
-        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveCalibrationSettings()" data-i18n="applyCalibBtn">
-          🎯 Apply Calibration Offsets
-        </button>
-
-        <div id="sensorDiagBox" style="margin-top:14px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.8rem; font-weight:600; color:var(--accent);">
-          ✅ Sensor Wire Self-Check: All 5 probes reporting valid signals.
+        <div id="dryRunWarning" style="display:none; color:var(--danger); font-size:0.78rem; margin-top:4px; font-weight:700;" data-i18n="dryRunWarn">
+          ⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)
         </div>
+        <div class="seg-group">
+          <button class="seg-btn ctrl-input" id="btnPumpAUTO" onclick="sendDeviceCommand('pumpMode','AUTO')">AUTO</button>
+          <button class="seg-btn ctrl-input" id="btnPumpON" onclick="sendDeviceCommand('pumpMode','ON')">ON</button>
+          <button class="seg-btn ctrl-input" id="btnPumpOFF" onclick="sendDeviceCommand('pumpMode','OFF')">OFF</button>
+        </div>
+      </div>
+
+      <div id="fanActuatorBox" class="actuator-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span><span id="fanSpin" class="spin-icon">🌀</span> <strong data-i18n="fanName">Cooling Fan</strong> (Relay 3 • G14)</span>
+          <span id="fanLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn ctrl-input" id="btnFanAUTO" onclick="sendDeviceCommand('fanMode','AUTO')">AUTO</button>
+          <button class="seg-btn ctrl-input" id="btnFanON" onclick="sendDeviceCommand('fanMode','ON')">ON</button>
+          <button class="seg-btn ctrl-input" id="btnFanOFF" onclick="sendDeviceCommand('fanMode','OFF')">OFF</button>
+        </div>
+      </div>
+
+      <button class="emergency-btn ctrl-input" onclick="emergencyAllOff()" data-i18n="emergencyBtn">🛑 EMERGENCY ALL-OFF (Pump & Fan)</button>
+    </div>
+
+    <div class="card accent-cyan">
+      <div class="card-header">
+        <span class="card-title" data-i18n="schematicTitle">Live NFT System Schematic</span>
+        <span style="font-size:0.75rem; color:var(--muted);" data-i18n="schematicSub">Animated Water Wave & Airflow</span>
+      </div>
+      <div class="schematic-box">
+        <svg viewBox="0 0 520 215" width="100%" height="205">
+          <rect x="40" y="22" width="440" height="38" rx="12" fill="#0f766e" stroke="#10b981" stroke-width="2"/>
+          <text x="60" y="46" fill="#ecfdf5" font-size="12" font-weight="bold">🌱 NFT PVC Grow Channel (Active Circulation)</text>
+          <path id="svgSupplyPipe" d="M 110 145 L 110 60" fill="none" stroke-width="6" class="flow-line"/>
+          <path id="svgDrainPipe" d="M 410 60 L 410 145" fill="none" stroke-width="6" class="flow-line"/>
+          <rect x="65" y="135" width="390" height="66" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2.5"/>
+          <g clip-path="url(#tankClip)">
+            <rect id="svgWaterFill" x="67" y="154" width="386" height="45" fill="rgba(14, 165, 233, 0.35)"/>
+            <path class="wave-anim" d="M 55 154 Q 130 146 205 154 T 355 154 T 475 154 L 475 202 L 55 202 Z" fill="rgba(56, 189, 248, 0.32)"/>
+          </g>
+          <clipPath id="tankClip">
+            <rect x="67" y="137" width="386" height="62" rx="10"/>
+          </clipPath>
+          <text x="85" y="179" fill="#f0f9ff" font-size="12" font-weight="bold" id="svgTankLabel">Reservoir Tank • TDS: -- ppm | pH: --</text>
+          <rect x="195" y="76" width="130" height="42" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="212" y="102" fill="#f8fafc" font-size="12" font-weight="bold" id="svgFanLabel">🌀 Fan: IDLE</text>
+        </svg>
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- =========================================================
-       TAB 3: REAL-TIME GRAPHS (2x2 Balanced Grid)
+       SECTION 3: REAL-TIME TELEMETRY GRAPHS (2x2 GRID ON DASHBOARD)
        ========================================================= -->
-  <section id="tab-graphs" class="tab-panel">
-    <div class="card accent-blue" style="margin-bottom:16px;">
+  <div id="sec-graphs" class="section-heading">
+    <h2 data-i18n="secGraphsTitle">📈 Real-Time Sensor Trend Graphs</h2>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" onclick="exportCsvReport()" data-i18n="exportCsvBtn">📥 Export CSV</button>
+      <button class="chip-btn" onclick="window.print()" data-i18n="printBtn">🖨️ Print A4</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card accent-emerald clickable" onclick="openDeepDive('tds')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="chartTdsTitle">Nutrient TDS Trend (ppm)</span>
+        <span class="inspect-badge">Expand ↗</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartTds"></canvas></div>
+    </div>
+
+    <div class="card accent-purple clickable" onclick="openDeepDive('ph')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="chartPhTitle">Solution pH Trend</span>
+        <span class="inspect-badge">Expand ↗</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartPh"></canvas></div>
+    </div>
+
+    <div class="card accent-amber clickable" onclick="openDeepDive('waterTemp')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="chartTempTitle">Water vs. Air Temperature (°C)</span>
+        <span class="inspect-badge">Expand ↗</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
+    </div>
+
+    <div class="card accent-cyan clickable" onclick="openDeepDive('air')">
+      <div class="card-header">
+        <span class="card-title" data-i18n="chartHumTitle">Grow-Zone Air Humidity (%)</span>
+        <span class="inspect-badge">Expand ↗</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chartHum"></canvas></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 4: CROP PROFILE, HARVEST TRACKER & TANK CALCULATOR
+       ========================================================= -->
+  <div id="sec-crop" class="section-heading">
+    <h2 data-i18n="secCropTitle">🌿 Crop Intelligence, Harvest & Nutrient Calculator</h2>
+    <span id="sessionStatsRow">Session Stats Ready</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="card accent-emerald">
+      <div class="card-header">
+        <span class="card-title" data-i18n="cropSelectTitle">Active Crop Preset</span>
+        <span id="cropTargetSummary" style="font-size:0.75rem; color:var(--accent); font-weight:700;">800–950 ppm • 5.5–6.5 pH</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:8px;" id="cropPresetButtons"></div>
+    </div>
+
+    <div class="card accent-blue">
+      <div class="card-header">
+        <span class="card-title" data-i18n="harvestTitle">Harvest Countdown</span>
+        <span id="harvestDaysBadge" style="font-size:0.8rem; color:var(--blue); font-weight:800;">Day 12 / 35</span>
+      </div>
+      <label style="font-size:0.78rem; font-weight:600;" data-i18n="plantDateLbl">Batch Planting Date:</label>
+      <input type="date" id="plantDateInput" onchange="updateHarvestTracker()" />
+      <div style="margin-top:12px; background:var(--sub-box); border-radius:999px; height:12px; overflow:hidden;">
+        <div id="harvestProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg,#10b981,#0ea5e9);"></div>
+      </div>
+      <p id="harvestStageAdvice" style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+        Vegetative Leaf Expansion — maintain steady NPK flow.
+      </p>
+    </div>
+
+    <div class="card accent-cyan">
+      <div class="card-header">
+        <span class="card-title" data-i18n="tankCalcTitle">Nutrient Tank Calculator</span>
+        <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">~90% Water Saved</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:0.75rem; font-weight:600;" data-i18n="tankVolLbl">Tank (Liters):</label>
+          <input type="number" id="calcTankLiters" value="15" min="1" max="500" oninput="calculateNutrientMix()" />
+        </div>
+        <div>
+          <label style="font-size:0.75rem; font-weight:600;" data-i18n="targetTdsLbl">Target ppm:</label>
+          <input type="number" id="calcTargetTds" value="900" min="200" max="2500" oninput="calculateNutrientMix()" />
+        </div>
+      </div>
+      <div id="calcMixResult" style="margin-top:10px; padding:9px; border-radius:10px; background:var(--sub-box); font-size:0.8rem; font-weight:600; color:var(--blue);">
+        Calculating...
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 5: DAY/NIGHT AUTOMATION & REMOTE CALIBRATION
+       ========================================================= -->
+  <div id="sec-automation" class="section-heading">
+    <h2 data-i18n="secAutoTitle">⚙️ Day/Night Automation & Remote Probe Calibration</h2>
+    <span data-i18n="autoSyncNote">Syncs directly to Firebase /settings</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card accent-amber">
+      <div class="card-header">
+        <span class="card-title" data-i18n="dayNightTitle">Day / Night Automation Profiles</span>
+      </div>
+      <label style="font-size:0.8rem; font-weight:600;"><span data-i18n="dayFanLbl">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):</span> <strong id="lblDayFan">30</strong> °C</label>
+      <input type="range" min="25" max="38" step="0.5" value="30" id="setDayFanTemp" oninput="document.getElementById('lblDayFan').textContent=this.value" />
+
+      <label style="font-size:0.8rem; font-weight:600;"><span data-i18n="nightFanLbl">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):</span> <strong id="lblNightFan">28</strong> °C</label>
+      <input type="range" min="22" max="35" step="0.5" value="28" id="setNightFanTemp" oninput="document.getElementById('lblNightFan').textContent=this.value" />
+
+      <label style="font-size:0.8rem; font-weight:600;" data-i18n="pumpCycleLbl">💧 Pump Cycle Mode:</label>
+      <select id="setPumpSchedule">
+        <option value="continuous">Continuous Circulation (24/7 NFT Flow)</option>
+        <option value="15on45off">15 min ON / 45 min OFF (Energy Saver)</option>
+        <option value="30on30off">30 min ON / 30 min OFF (Balanced)</option>
+      </select>
+
+      <button class="btn-primary ctrl-input" style="margin-top:12px; width:100%;" onclick="saveAutomationSettings()" data-i18n="saveAutoBtn">
+        💾 Save Automation Settings to Firebase
+      </button>
+    </div>
+
+    <div class="card accent-purple">
+      <div class="card-header">
+        <span class="card-title" data-i18n="calibTitle">Remote Sensor Calibration & Self-Check</span>
+      </div>
+      <label style="font-size:0.8rem; font-weight:600;" data-i18n="phOffsetLbl">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
+      <input type="number" step="0.05" min="-1.5" max="1.5" value="0.00" id="setPhOffset" />
+
+      <label style="font-size:0.8rem; font-weight:600; margin-top:8px; display:block;" data-i18n="tdsFactorLbl">TDS Calibration Multiplier (Default 1.00):</label>
+      <input type="number" step="0.02" min="0.5" max="1.5" value="1.00" id="setTdsFactor" />
+
+      <button class="btn-primary ctrl-input" style="margin-top:12px; width:100%;" onclick="saveCalibrationSettings()" data-i18n="applyCalibBtn">
+        🎯 Apply Calibration Offsets
+      </button>
+
+      <div id="sensorDiagBox" style="margin-top:12px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.8rem; font-weight:600; color:var(--accent);">
+        ✅ Sensor Wire Self-Check: All 5 probes reporting valid signals.
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 6: PASSWORDLESS DEVICE/IP ADMIN CONSOLE
+       ========================================================= -->
+  <div id="sec-admin" class="section-heading">
+    <h2 data-i18n="secAdminTitle">🛡️ Passwordless Device & IP Admin Console</h2>
+    <span data-i18n="adminSubNote">PIN-Protected Visitor Permissions & Audit Log</span>
+  </div>
+
+  <div id="adminLockedNotice" class="card accent-purple" style="text-align:center; padding:24px;">
+    <h3 data-i18n="adminLockedTitle">🔒 Admin Console Locked</h3>
+    <p style="color:var(--muted); font-size:0.84rem; margin:8px 0 14px;" data-i18n="adminLockedDesc">
+      Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.
+    </p>
+    <button class="btn-primary" onclick="openAdminModal()" data-i18n="unlockAdminBtn">🔑 Unlock or Create Admin PIN</button>
+  </div>
+
+  <div id="adminUnlockedArea" style="display:none;">
+    <div class="card accent-purple" style="margin-bottom:16px;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
-          <span class="card-title" data-i18n="analyticsTitle">Session Telemetry Analytics</span>
-          <p id="sessionStatsRow" style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-            TDS Min/Max/Avg: -- | pH Min/Max/Avg: --
+          <span class="card-title" style="color:var(--purple);" data-i18n="adminMasterTitle">🛡️ Admin Master Access Control</span>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;" data-i18n="adminMasterDesc">
+            Control who can operate Pump & Fan buttons without logins or registration.
           </p>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" onclick="exportCsvReport()" data-i18n="exportCsvBtn">📥 Export CSV Log</button>
-          <button class="chip-btn" onclick="window.print()" data-i18n="printBtn">🖨️ Print A4 Report</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn-danger" onclick="revokeAllPermissions()" data-i18n="revokeAllBtn">🚫 Revoke All User Permissions</button>
+          <button class="chip-btn" onclick="lockAdminSession()" data-i18n="lockAdminBtn">🔒 Lock Admin</button>
         </div>
       </div>
     </div>
 
     <div class="grid-2">
-      <div class="card accent-emerald">
-        <div class="card-header"><span class="card-title" data-i18n="chartTdsTitle">Nutrient TDS Trend (ppm)</span></div>
-        <div class="chart-wrap"><canvas id="chartTds"></canvas></div>
-      </div>
-      <div class="card accent-purple">
-        <div class="card-header"><span class="card-title" data-i18n="chartPhTitle">Solution pH Trend</span></div>
-        <div class="chart-wrap"><canvas id="chartPh"></canvas></div>
-      </div>
-      <div class="card accent-amber">
-        <div class="card-header"><span class="card-title" data-i18n="chartTempTitle">Water vs. Air Temperature (°C)</span></div>
-        <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
-      </div>
-      <div class="card accent-cyan">
-        <div class="card-header"><span class="card-title" data-i18n="chartHumTitle">Grow-Zone Air Humidity (%)</span></div>
-        <div class="chart-wrap"><canvas id="chartHum"></canvas></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       TAB 4: CROP PROFILES, CALCULATORS & HARVEST TRACKER (2x2 Grid)
-       ========================================================= -->
-  <section id="tab-agronomy" class="tab-panel">
-    <div class="grid-2">
-      <div class="card accent-emerald">
-        <div class="card-header">
-          <span class="card-title" data-i18n="cropSelectTitle">One-Tap Crop Profile Selector</span>
-          <span id="cropTargetSummary" style="font-size:0.78rem; color:var(--accent); font-weight:700;">800–950 ppm • 5.5–6.5 pH</span>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px; margin-top:8px;" id="cropPresetButtons"></div>
-      </div>
-
       <div class="card accent-blue">
-        <div class="card-header">
-          <span class="card-title" data-i18n="harvestTitle">Growth Stage & Harvest Countdown</span>
-          <span id="harvestDaysBadge" style="font-size:0.8rem; color:var(--blue); font-weight:800;">Day 12 / 35</span>
+        <div class="card-header"><span class="card-title" data-i18n="pinMgrTitle">Admin PIN Manager (Add / Update / Delete)</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:10px;">
+          <input type="text" id="newPinLabel" placeholder="Label (e.g. Yash Master)" />
+          <input type="password" id="newPinCode" placeholder="4-6 Digit PIN" maxlength="8" />
+          <button class="btn-primary" onclick="addOrUpdatePin()" data-i18n="addPinBtn">+ Add PIN</button>
         </div>
-        <label style="font-size:0.8rem; font-weight:600;" data-i18n="plantDateLbl">Batch Planting Date:</label>
-        <input type="date" id="plantDateInput" onchange="updateHarvestTracker()" />
-        <div style="margin-top:12px; background:var(--sub-box); border-radius:999px; height:12px; overflow:hidden;">
-          <div id="harvestProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg,#10b981,#0ea5e9);"></div>
-        </div>
-        <p id="harvestStageAdvice" style="font-size:0.8rem; color:var(--muted); margin-top:8px;">
-          Stage: Vegetative Leaf Expansion — maintain steady NPK flow.
-        </p>
-      </div>
-
-      <div class="card accent-cyan">
-        <div class="card-header">
-          <span class="card-title" data-i18n="tankCalcTitle">Nutrient Tank Mixing Calculator</span>
-          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">NPK A+B Helper</span>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div>
-            <label style="font-size:0.78rem; font-weight:600;" data-i18n="tankVolLbl">Tank Volume (Liters):</label>
-            <input type="number" id="calcTankLiters" value="15" min="1" max="500" oninput="calculateNutrientMix()" />
-          </div>
-          <div>
-            <label style="font-size:0.78rem; font-weight:600;" data-i18n="targetTdsLbl">Target TDS (ppm):</label>
-            <input type="number" id="calcTargetTds" value="900" min="200" max="2500" oninput="calculateNutrientMix()" />
-          </div>
-        </div>
-        <div id="calcMixResult" style="margin-top:12px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.82rem; font-weight:600; color:var(--blue);">
-          Calculating...
-        </div>
+        <table>
+          <thead><tr><th>Label</th><th>PIN</th><th>Actions</th></tr></thead>
+          <tbody id="adminPinsTable"></tbody>
+        </table>
       </div>
 
       <div class="card accent-emerald">
-        <div class="card-header">
-          <span class="card-title" data-i18n="sustainTitle">Resource & Sustainability Impact</span>
-          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">~90% Water Saved</span>
-        </div>
-        <p style="font-size:0.84rem; margin-bottom:6px;">💧 <span data-i18n="waterSavedLbl">Estimated Water Saved vs. Soil:</span> <strong style="color:var(--accent);">142 Liters</strong></p>
-        <p style="font-size:0.84rem; margin-bottom:6px;">⚡ <span data-i18n="powerEstLbl">Est. Daily Pump + ESP32 Power:</span> <strong style="color:var(--blue);">~0.18 kWh (₹1.40/day)</strong></p>
-        <p style="font-size:0.8rem; color:var(--muted);" data-i18n="sustainDesc">Closed-loop NFT recirculation eliminates soil runoff and evaporation losses.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       TAB 5: PASSWORDLESS DEVICE/IP ADMIN CONSOLE & PIN MANAGER
-       ========================================================= -->
-  <section id="tab-admin" class="tab-panel">
-    <div id="adminLockedNotice" class="card accent-purple" style="text-align:center; padding:28px;">
-      <h3 data-i18n="adminLockedTitle">🔒 Admin Console Locked</h3>
-      <p style="color:var(--muted); font-size:0.86rem; margin:8px 0 16px;" data-i18n="adminLockedDesc">
-        Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.
-      </p>
-      <button class="btn-primary" onclick="openAdminModal()" data-i18n="unlockAdminBtn">🔑 Unlock or Create Admin PIN</button>
-    </div>
-
-    <div id="adminUnlockedArea" style="display:none;">
-      <div class="card accent-purple" style="margin-bottom:16px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <span class="card-title" style="color:var(--purple);" data-i18n="adminMasterTitle">🛡️ Admin Master Access Control</span>
-            <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;" data-i18n="adminMasterDesc">
-              Control who can operate Pump & Fan buttons without logins or registration.
-            </p>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-danger" onclick="revokeAllPermissions()" data-i18n="revokeAllBtn">🚫 Revoke All User Permissions</button>
-            <button class="chip-btn" onclick="lockAdminSession()" data-i18n="lockAdminBtn">🔒 Lock Admin</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card accent-blue">
-          <div class="card-header">
-            <span class="card-title" data-i18n="pinMgrTitle">Admin PIN Manager (Add / Update / Delete)</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:10px;">
-            <input type="text" id="newPinLabel" placeholder="Label (e.g. Yash Master)" />
-            <input type="password" id="newPinCode" placeholder="4-6 Digit PIN" maxlength="8" />
-            <button class="btn-primary" onclick="addOrUpdatePin()" data-i18n="addPinBtn">+ Add PIN</button>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Label</th><th>PIN</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="adminPinsTable"></tbody>
-          </table>
-        </div>
-
-        <div class="card accent-emerald">
-          <div class="card-header">
-            <span class="card-title" data-i18n="visitorsTitle">Connected Devices & IP Permissions</span>
-          </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Device / IP</th><th>Last Seen</th><th>Control</th><th>Ban</th></tr>
-              </thead>
-              <tbody id="visitorsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="card accent-amber" style="margin-top:16px;">
-        <div class="card-header">
-          <span class="card-title" data-i18n="auditTitle">Hardware Control Audit Log</span>
-          <button class="btn-danger" onclick="clearAuditLog()" data-i18n="clearLogBtn">Clear Log</button>
-        </div>
+        <div class="card-header"><span class="card-title" data-i18n="visitorsTitle">Connected Devices & IP Permissions</span></div>
         <div style="overflow-x:auto;">
           <table>
-            <thead>
-              <tr><th>Time</th><th>Device Name</th><th>IP Address</th><th>Action</th></tr>
-            </thead>
-            <tbody id="auditLogTableBody"></tbody>
+            <thead><tr><th>Device / IP</th><th>Last Seen</th><th>Control</th><th>Ban</th></tr></thead>
+            <tbody id="visitorsTableBody"></tbody>
           </table>
         </div>
       </div>
     </div>
-  </section>
+
+    <div class="card accent-amber" style="margin-top:16px;">
+      <div class="card-header">
+        <span class="card-title" data-i18n="auditTitle">Hardware Control Audit Log</span>
+        <button class="btn-danger" onclick="clearAuditLog()" data-i18n="clearLogBtn">Clear Log</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Time</th><th>Device Name</th><th>IP Address</th><th>Action</th></tr></thead>
+          <tbody id="auditLogTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
 </div>
 
-<!-- MODAL: ADMIN PIN UNLOCK / FIRST-TIME SETUP -->
-<div id="adminPinModal" class="modal-backdrop">
+<!-- =========================================================
+     MODAL 1: RICH DEEP-DIVE INSPECTOR (ZOOMED CHART + STATS + GPIO)
+     ========================================================= -->
+<div id="deepDiveModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('deepDiveModal')">
   <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <h3 id="ddTitle">Sensor Deep-Dive</h3>
+      <button class="chip-btn" onclick="closeModal('deepDiveModal')">✕ Close</button>
+    </div>
+    <p id="ddSubtitle" style="font-size:0.8rem; color:var(--blue); font-weight:700; margin-top:4px;"></p>
+
+    <div id="ddStatsRow" class="detail-grid">
+      <div class="detail-stat"><span>Current</span><strong id="ddCur">--</strong></div>
+      <div class="detail-stat"><span>Session Min / Max</span><strong id="ddMinMax">--</strong></div>
+      <div class="detail-stat"><span>Target Range</span><strong id="ddTarget">--</strong></div>
+    </div>
+
+    <div id="ddChartContainer" class="chart-wrap" style="height:210px; margin-bottom:12px;">
+      <canvas id="ddZoomChart"></canvas>
+    </div>
+
+    <div style="padding:12px; border-radius:12px; background:var(--sub-box); font-size:0.84rem; line-height:1.55;">
+      <p id="ddExplanation" style="margin-bottom:8px;"></p>
+      <p id="ddHardwareNote" style="color:var(--accent); font-weight:600;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: ADMIN PIN UNLOCK / FIRST-TIME SETUP -->
+<div id="adminPinModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:440px;">
     <h3 id="pinModalTitle">🔑 Admin Console Verification</h3>
     <p id="pinModalDesc" style="font-size:0.84rem; color:var(--muted); margin:8px 0 14px;">
       Enter your Admin PIN to unlock hardware controls and user permission management.
@@ -753,18 +761,9 @@
   </div>
 </div>
 
-<!-- MODAL: SENSOR DETAIL INSPECTOR -->
-<div id="inspectModal" class="modal-backdrop">
-  <div class="modal-card">
-    <h3 id="inspectTitle">Sensor Details</h3>
-    <p id="inspectBody" style="font-size:0.86rem; color:var(--muted); line-height:1.5; margin:10px 0 16px;"></p>
-    <button class="btn-primary" style="width:100%;" onclick="closeModal('inspectModal')">Close</button>
-  </div>
-</div>
-
-<!-- MODAL: QR CODE DEMO MODE -->
-<div id="qrModal" class="modal-backdrop">
-  <div class="modal-card" style="text-align:center;">
+<!-- MODAL 3: QR CODE DEMO MODE -->
+<div id="qrModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('qrModal')">
+  <div class="modal-card" style="max-width:420px; text-align:center;">
     <h3>📱 Scan to View Live Dashboard</h3>
     <p style="font-size:0.82rem; color:var(--muted); margin:6px 0 14px;">
       Visitors scanning this QR code get instant View-Only live telemetry while your controls stay Admin-protected.
@@ -777,16 +776,19 @@
 
 <script>
   // =========================================================================
-  // 0. FULL BILINGUAL TRANSLATION DICTIONARY (ENGLISH + GUJARATI)
+  // 0. COMPLETE BILINGUAL DICTIONARY (ENGLISH + GUJARATI)
   // =========================================================================
   const I18N = {
     en: {
       appTitle: "Smart Hydroponic Command Center",
-      tabDash: "📊 Live Dashboard",
-      tabCtrl: "🎛️ Controls & Automation",
-      tabGraph: "📈 Real-Time Graphs",
-      tabAgro: "🌿 Crop & Calculators",
-      tabAdmin: "🛡️ Admin & System",
+      navSensors: "📊 Live Sensors",
+      navControls: "🎛️ Pump & Fan Controls",
+      navGraphs: "📈 Live Graphs",
+      navCrop: "🌿 Crop & Calculators",
+      navAuto: "⚙️ Automation & Calibration",
+      navAdmin: "🛡️ Admin & IP Console",
+      secSensorsTitle: "📊 Real-Time Telemetry & Plant Health",
+      tapHint: "Tap any card for zoomed chart, stats & GPIO details",
       healthScore: "Plant Health Score",
       cardTds: "Nutrient TDS",
       cardEc: "Nutrient EC",
@@ -795,42 +797,43 @@
       cardAir: "Grow Zone Air (DHT11)",
       outdoorLbl: "Outdoor:",
       cardLevel: "Reservoir Level",
-      floatSub: "Float Switch (GPIO 18)",
-      quickCtrlTitle: "Quick Actuator Control (2 Relays)",
+      floatSub: "Float Switch Protection",
+      secControlsTitle: "🎛️ Hardware Actuators & Live Flow Schematic",
+      quickCtrlTitle: "2-Relay Hardware Control",
+      wiringBtn: "🔌 View GPIO Pinout",
       pumpName: "Water Pump",
       fanName: "Cooling Fan",
       dryRunWarn: "⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)",
       emergencyBtn: "🛑 EMERGENCY ALL-OFF (Pump & Fan)",
       schematicTitle: "Live NFT System Schematic",
       schematicSub: "Animated Water Wave & Airflow",
-      dayNightTitle: "Day / Night Automation Profiles",
-      dayNightDesc: "ESP32 reads these thresholds from Firebase (/settings) automatically—no USB re-flashing needed.",
-      dayFanLbl: "☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):",
-      nightFanLbl: "🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):",
-      pumpCycleLbl: "💧 Pump Cycle Mode:",
-      saveAutoBtn: "💾 Save Automation Settings to Firebase",
-      calibTitle: "Remote Sensor Calibration & Diagnostics",
-      calibDesc: "Trim probe offsets live if pH or TDS drifts slightly over time.",
-      phOffsetLbl: "pH Offset Adjustment (e.g., -0.20 to +0.20):",
-      tdsFactorLbl: "TDS Calibration Multiplier (Default 1.00):",
-      applyCalibBtn: "🎯 Apply Calibration Offsets",
-      analyticsTitle: "Session Telemetry Analytics",
-      exportCsvBtn: "📥 Export CSV Log",
-      printBtn: "🖨️ Print A4 Report",
+      secGraphsTitle: "📈 Real-Time Sensor Trend Graphs",
+      exportCsvBtn: "📥 Export CSV",
+      printBtn: "🖨️ Print A4",
       chartTdsTitle: "Nutrient TDS Trend (ppm)",
       chartPhTitle: "Solution pH Trend",
       chartTempTitle: "Water vs. Air Temperature (°C)",
       chartHumTitle: "Grow-Zone Air Humidity (%)",
-      cropSelectTitle: "One-Tap Crop Profile Selector",
-      harvestTitle: "Growth Stage & Harvest Countdown",
+      secCropTitle: "🌿 Crop Intelligence, Harvest & Nutrient Calculator",
+      cropSelectTitle: "Active Crop Preset",
+      harvestTitle: "Harvest Countdown",
       plantDateLbl: "Batch Planting Date:",
-      tankCalcTitle: "Nutrient Tank Mixing Calculator",
-      tankVolLbl: "Tank Volume (Liters):",
-      targetTdsLbl: "Target TDS (ppm):",
-      sustainTitle: "Resource & Sustainability Impact",
-      waterSavedLbl: "Estimated Water Saved vs. Soil:",
-      powerEstLbl: "Est. Daily Pump + ESP32 Power:",
-      sustainDesc: "Closed-loop NFT recirculation eliminates soil runoff and evaporation losses.",
+      tankCalcTitle: "Nutrient Tank Calculator",
+      tankVolLbl: "Tank (Liters):",
+      targetTdsLbl: "Target ppm:",
+      secAutoTitle: "⚙️ Day/Night Automation & Remote Probe Calibration",
+      autoSyncNote: "Syncs directly to Firebase /settings",
+      dayNightTitle: "Day / Night Automation Profiles",
+      dayFanLbl: "☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):",
+      nightFanLbl: "🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):",
+      pumpCycleLbl: "💧 Pump Cycle Mode:",
+      saveAutoBtn: "💾 Save Automation Settings to Firebase",
+      calibTitle: "Remote Sensor Calibration & Self-Check",
+      phOffsetLbl: "pH Offset Adjustment (e.g., -0.20 to +0.20):",
+      tdsFactorLbl: "TDS Calibration Multiplier (Default 1.00):",
+      applyCalibBtn: "🎯 Apply Calibration Offsets",
+      secAdminTitle: "🛡️ Passwordless Device & IP Admin Console",
+      adminSubNote: "PIN-Protected Visitor Permissions & Audit Log",
       adminLockedTitle: "🔒 Admin Console Locked",
       adminLockedDesc: "Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.",
       unlockAdminBtn: "🔑 Unlock or Create Admin PIN",
@@ -853,11 +856,14 @@
     },
     gu: {
       appTitle: "સ્માર્ટ હાઇડ્રોપોનિક કમાન્ડ સેન્ટર",
-      tabDash: "📊 લાઈવ ડેશબોર્ડ",
-      tabCtrl: "🎛️ કંટ્રોલ અને ઓટોમેશન",
-      tabGraph: "📈 લાઈવ ગ્રાફ",
-      tabAgro: "🌿 પાક અને કેલ્ક્યુલેટર",
-      tabAdmin: "🛡️ એડમિન અને સિસ્ટમ",
+      navSensors: "📊 લાઈવ સેન્સર્સ",
+      navControls: "🎛️ પંપ અને ફેન કંટ્રોલ",
+      navGraphs: "📈 લાઈવ ગ્રાફ",
+      navCrop: "🌿 પાક અને કેલ્ક્યુલેટર",
+      navAuto: "⚙️ ઓટોમેશન અને કેલિબ્રેશન",
+      navAdmin: "🛡️ એડમિન અને IP પેનલ",
+      secSensorsTitle: "📊 લાઈવ સેન્સર ડેટા અને પ્લાન્ટ હેલ્થ",
+      tapHint: "વધુ વિગતો, ઝૂમ ગ્રાફ અને GPIO પિન જોવા કોઈપણ કાર્ડ પર ક્લિક કરો",
       healthScore: "પ્લાન્ટ હેલ્થ સ્કોર",
       cardTds: "પોષક તત્વો (TDS)",
       cardEc: "પોષક તત્વો (EC)",
@@ -867,41 +873,42 @@
       outdoorLbl: "બહારનું હવામાન:",
       cardLevel: "ટાંકીમાં પાણીનું સ્તર",
       floatSub: "ફ્લોટ સ્વીચ સુરક્ષા (GPIO 18)",
-      quickCtrlTitle: "ઝડપી પંપ અને ફેન કંટ્રોલ (૨ રિલે)",
+      secControlsTitle: "🎛️ હાર્ડવેર કંટ્રોલ અને લાઈવ ડાયાગ્રામ",
+      quickCtrlTitle: "૨-રિલે હાર્ડવેર કંટ્રોલ",
+      wiringBtn: "🔌 GPIO પિન વિગત જુઓ",
       pumpName: "વોટર પંપ",
       fanName: "કૂલિંગ ફેન",
       dryRunWarn: "⚠️ ટાંકીમાં પાણી ઓછું છે — પંપ સુરક્ષા લોક ચાલુ",
       emergencyBtn: "🛑 ઇમરજન્સી ALL-OFF (પંપ અને ફેન બંધ)",
       schematicTitle: "લાઈવ NFT સિસ્ટમ ડાયાગ્રામ",
       schematicSub: "પાણીનો પ્રવાહ અને હવા સંચાલન",
+      secGraphsTitle: "📈 લાઈવ સેન્સર ટ્રેન્ડ ગ્રાફ",
+      exportCsvBtn: "📥 CSV ડાઉનલોડ",
+      printBtn: "🖨️ A4 પ્રિન્ટ",
+      chartTdsTitle: "પોષક તત્વો TDS ગ્રાફ (ppm)",
+      chartPhTitle: "દ્રાવણ pH ગ્રાફ",
+      chartTempTitle: "પાણી અને હવાનું તાપમાન (°C)",
+      chartHumTitle: "હવામાં ભેજનું પ્રમાણ (%)",
+      secCropTitle: "🌿 પાક પ્રીસેટ, લણણી અને ખાતર કેલ્ક્યુલેટર",
+      cropSelectTitle: "પાક પસંદ કરો",
+      harvestTitle: "લણણી કાઉન્ટડાઉન",
+      plantDateLbl: "વાવેતરની તારીખ:",
+      tankCalcTitle: "ટાંકી ખાતર કેલ્ક્યુલેટર",
+      tankVolLbl: "ટાંકી (લિટર):",
+      targetTdsLbl: "જરૂરી ppm:",
+      secAutoTitle: "⚙️ દિવસ/રાત ઓટોમેશન અને સેન્સર કેલિબ્રેશન",
+      autoSyncNote: "સીધું Firebase /settings સાથે જોડાયેલ",
       dayNightTitle: "દિવસ અને રાતના ઓટોમેશન સેટિંગ્સ",
-      dayNightDesc: "ESP32 આ સેટિંગ્સ સીધા Firebase માંથી વાંચે છે — USB કેબલ લગાવવાની જરૂર નથી.",
       dayFanLbl: "☀️ દિવસનું ફેન ઓટો-ચાલુ તાપમાન (સવારે ૬ – સાંજે ૭):",
       nightFanLbl: "🌙 રાતનું ફેન ઓટો-ચાલુ તાપમાન (સાંજે ૭ – સવારે ૬):",
       pumpCycleLbl: "💧 પંપ ચાલવાનો સમય (Cycle Mode):",
       saveAutoBtn: "💾 ઓટોમેશન સેટિંગ્સ સેવ કરો",
       calibTitle: "રિમોટ સેન્સર કેલિબ્રેશન અને તપાસ",
-      calibDesc: "જો pH કે TDS માપમાં થોડો ફેરફાર જણાય તો અહીંથી સુધારો.",
       phOffsetLbl: "pH ઓફસેટ સુધારો (દા.ત. -0.20 થી +0.20):",
       tdsFactorLbl: "TDS કેલિબ્રેશન ગુણાંક (સામાન્ય 1.00):",
       applyCalibBtn: "🎯 કેલિબ્રેશન લાગુ કરો",
-      analyticsTitle: "સેશન સેન્સર વિશ્લેષણ",
-      exportCsvBtn: "📥 CSV રિપોર્ટ ડાઉનલોડ",
-      printBtn: "🖨️ A4 રિપોર્ટ પ્રિન્ટ કરો",
-      chartTdsTitle: "પોષક તત્વો TDS ગ્રાફ (ppm)",
-      chartPhTitle: "દ્રાવણ pH ગ્રાફ",
-      chartTempTitle: "પાણી અને હવાનું તાપમાન (°C)",
-      chartHumTitle: "હવામાં ભેજનું પ્રમાણ (%)",
-      cropSelectTitle: "પાક મુજબ પ્રીસેટ પસંદ કરો",
-      harvestTitle: "પાક વૃદ્ધિ અને લણણી કાઉન્ટડાઉન",
-      plantDateLbl: "વાવેતરની તારીખ:",
-      tankCalcTitle: "ટાંકી ખાતર મિશ્રણ કેલ્ક્યુલેટર",
-      tankVolLbl: "ટાંકીની ક્ષમતા (લિટર):",
-      targetTdsLbl: "જરૂરી TDS (ppm):",
-      sustainTitle: "પાણી અને વીજળી બચત",
-      waterSavedLbl: "જમીનની ખેતી કરતા પાણીની બચત:",
-      powerEstLbl: "અંદાજિત દૈનિક વીજ વપરાશ:",
-      sustainDesc: "બંધ NFT સિસ્ટમમાં પાણીનો બગાડ અને બાષ્પીભવન અટકે છે.",
+      secAdminTitle: "🛡️ લોગિન વગર Device અને IP એડમિન પેનલ",
+      adminSubNote: "PIN-સુરક્ષિત યુઝર પરમિશન અને હિસ્ટ્રી લોગ",
       adminLockedTitle: "🔒 એડમિન પેનલ લોક છે",
       adminLockedDesc: "સામાન્ય મુલાકાતીઓ ફક્ત આંકડા જોઈ શકશે. કંટ્રોલ અને યુઝર પરમિશન માટે Admin PIN નાખો.",
       unlockAdminBtn: "🔑 Admin PIN નાખો અથવા નવો બનાવો",
@@ -925,12 +932,10 @@
   };
 
   let currentLang = "en";
-  function t(key) {
-    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
-  }
+  function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
 
   // =========================================================================
-  // 1. THEME ENGINE: AUTO (DEVICE OS), LIGHT (COLORFUL), DARK (CYBER)
+  // 1. THEME ENGINE & HYBRID DATA ENGINE
   // =========================================================================
   let themePreference = localStorage.getItem("hydro_theme_pref") || "auto";
   const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -939,25 +944,10 @@
     const resolvedTheme = themePreference === "auto"
       ? (systemDarkQuery.matches ? "dark" : "light")
       : themePreference;
-
     document.documentElement.setAttribute("data-theme", resolvedTheme);
     document.getElementById("metaThemeColor").setAttribute("content", resolvedTheme === "dark" ? "#070b14" : "#f0f7f4");
-
     const labelMap = { auto: "🌓 Theme: Auto", light: "☀️ Theme: Light", dark: "🌙 Theme: Dark" };
     document.getElementById("themeToggleBtn").textContent = labelMap[themePreference];
-
-    if (Object.keys(charts).length) {
-      const tickColor = resolvedTheme === "dark" ? "#94a3b8" : "#475569";
-      const gridColor = resolvedTheme === "dark" ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.08)";
-      Object.values(charts).forEach(c => {
-        c.options.plugins.legend.labels.color = tickColor;
-        c.options.scales.x.ticks.color = tickColor;
-        c.options.scales.y.ticks.color = tickColor;
-        c.options.scales.x.grid.color = gridColor;
-        c.options.scales.y.grid.color = gridColor;
-        c.update("none");
-      });
-    }
   }
 
   function cycleThemeMode() {
@@ -968,11 +958,8 @@
   }
   systemDarkQuery.addEventListener("change", () => { if (themePreference === "auto") applyTheme(); });
 
-  // =========================================================================
-  // 2. HYBRID DATA ENGINE: AUTO | LIVE ESP32 | DEMO SIMULATION
-  // =========================================================================
   const DB_BASE = "https://smart-hydroponic-system-bc777-default-rtdb.asia-southeast1.firebasedatabase.app";
-  let dataMode = localStorage.getItem("hydro_data_mode") || "auto"; // 'auto' | 'live' | 'demo'
+  let dataMode = localStorage.getItem("hydro_data_mode") || "auto";
   let simTick = 0;
 
   function cycleDataMode() {
@@ -990,7 +977,6 @@
     const wave2 = Math.cos(simTick * 0.25);
     const pumpRunning = controlState.pumpMode !== "OFF";
     const fanRunning = controlState.fanMode === "ON" || (controlState.fanMode === "AUTO" && (28.2 + wave * 2.4) >= 30);
-
     return {
       tds: Math.round(865 + wave * 28),
       ph: Number((6.05 + wave2 * 0.14).toFixed(2)),
@@ -1006,7 +992,7 @@
   }
 
   // =========================================================================
-  // 3. CROP PROFILES & GLOBAL STATE
+  // 2. CROP PROFILES, STATE & VISITOR IDENTITY
   // =========================================================================
   const CROP_PROFILES = {
     Lettuce:      { tdsMin: 800,  tdsMax: 950,  phMin: 5.5, phMax: 6.5, days: 35, gu: "લેટ્યુસ" },
@@ -1029,10 +1015,8 @@
   let visitorsMap = {};
   let sessionHistory = [];
   let charts = {};
+  let zoomChart = null;
 
-  // =========================================================================
-  // 4. DEVICE FINGERPRINT & PUBLIC IP DETECTION
-  // =========================================================================
   function getOrCreateDeviceId() {
     let id = localStorage.getItem("hydro_device_id");
     if (!id) {
@@ -1063,9 +1047,7 @@
       const ipRes = await fetch("https://api.ipify.org?format=json");
       const ipData = await ipRes.json();
       MY_PUBLIC_IP = ipData.ip || "Unknown IP";
-    } catch {
-      MY_PUBLIC_IP = "Local IP";
-    }
+    } catch { MY_PUBLIC_IP = "Local IP"; }
     document.getElementById("deviceIdentityBar").textContent =
       `Device: ${MY_DEVICE_NAME} • IP: ${MY_PUBLIC_IP} • ID: ${MY_DEVICE_ID}`;
     await registerVisitorHeartbeat();
@@ -1075,22 +1057,24 @@
     try {
       const res = await fetch(`${DB_BASE}/visitors/${MY_DEVICE_ID}.json`);
       const existing = await res.json();
-      const payload = {
-        deviceId: MY_DEVICE_ID,
-        deviceName: MY_DEVICE_NAME,
-        ip: MY_PUBLIC_IP,
-        allowed: existing ? Boolean(existing.allowed) : false,
-        banned: existing ? Boolean(existing.banned) : false,
-        firstSeen: existing?.firstSeen || new Date().toLocaleString(),
-        lastSeen: new Date().toLocaleTimeString(),
-        lastSeenTs: Date.now()
-      };
-      await fetch(`${DB_BASE}/visitors/${MY_DEVICE_ID}.json`, { method: "PUT", body: JSON.stringify(payload) });
+      await fetch(`${DB_BASE}/visitors/${MY_DEVICE_ID}.json`, {
+        method: "PUT",
+        body: JSON.stringify({
+          deviceId: MY_DEVICE_ID,
+          deviceName: MY_DEVICE_NAME,
+          ip: MY_PUBLIC_IP,
+          allowed: existing ? Boolean(existing.allowed) : false,
+          banned: existing ? Boolean(existing.banned) : false,
+          firstSeen: existing?.firstSeen || new Date().toLocaleString(),
+          lastSeen: new Date().toLocaleTimeString(),
+          lastSeenTs: Date.now()
+        })
+      });
     } catch {}
   }
 
   // =========================================================================
-  // 5. REAL-TIME FIREBASE SYNC & TELEMETRY RENDERING
+  // 3. REAL-TIME FIREBASE SYNC & TELEMETRY RENDERING
   // =========================================================================
   async function syncAllData() {
     try {
@@ -1138,14 +1122,8 @@
           setEspBadge("offline", currentLang === "gu" ? "ESP32 ઓફલાઈન" : "ESP32 Offline");
         }
       } else {
-        // Hybrid Auto Mode
-        if (hasFreshLiveEsp) {
-          latestTelemetry = tel;
-          renderTelemetry(tel);
-        } else {
-          latestTelemetry = generateSimulatedTelemetry();
-          renderTelemetry(latestTelemetry);
-        }
+        latestTelemetry = hasFreshLiveEsp ? tel : generateSimulatedTelemetry();
+        renderTelemetry(latestTelemetry);
       }
     } catch {
       if (dataMode !== "live") {
@@ -1200,18 +1178,15 @@
         document.getElementById("unitTds").textContent = "mS/cm";
         document.getElementById("subTds").textContent = `${targetPrefix} ${(crop.tdsMin/500).toFixed(2)} – ${(crop.tdsMax/500).toFixed(2)} mS/cm`;
       }
-      document.getElementById("subTds").className =
-        (tdsNum < crop.tdsMin || tdsNum > crop.tdsMax) ? "card-sub warn" : "card-sub";
+      document.getElementById("subTds").className = (tdsNum < crop.tdsMin || tdsNum > crop.tdsMax) ? "card-sub warn" : "card-sub";
     }
 
     bumpValue("valPh", !isNaN(phNum) ? phNum.toFixed(2) : "--");
     document.getElementById("subPh").textContent = `${targetPrefix} ${crop.phMin} – ${crop.phMax} pH`;
-    document.getElementById("subPh").className =
-      (!isNaN(phNum) && (phNum < crop.phMin || phNum > crop.phMax)) ? "card-sub warn" : "card-sub";
+    document.getElementById("subPh").className = (!isNaN(phNum) && (phNum < crop.phMin || phNum > crop.phMax)) ? "card-sub warn" : "card-sub";
 
     bumpValue("valWaterTemp", !isNaN(wTemp) ? wTemp.toFixed(1) : "--");
     document.getElementById("subWaterTemp").textContent = `${currentLang === "gu" ? "યોગ્ય:" : "Optimal:"} 18 – 25 °C`;
-    document.getElementById("subWaterTemp").className = wTemp > 26 ? "card-sub warn" : "card-sub";
 
     bumpValue("valAirTemp", !isNaN(aTemp) ? aTemp.toFixed(1) : "--");
     bumpValue("valHumidity", !isNaN(hum) ? Math.round(hum) : "--");
@@ -1221,8 +1196,6 @@
       ? (currentLang === "gu" ? "પાણી ઓછું!" : "Low Water!")
       : (currentLang === "gu" ? "સામાન્ય (Normal)" : (d.waterStatus || "Normal"));
     wEl.style.color = isLowWater ? "var(--danger)" : "var(--accent)";
-    document.getElementById("subWaterStatus").className = isLowWater ? "card-sub danger" : "card-sub";
-
     document.getElementById("dryRunWarning").style.display = isLowWater ? "block" : "none";
 
     const pumpOn = d.pump === "ON";
@@ -1245,9 +1218,7 @@
     if (!isNaN(aTemp) && !isNaN(hum)) {
       const svp = 0.61078 * Math.exp((17.27 * aTemp) / (aTemp + 237.3));
       const vpd = (svp * (1 - hum / 100)).toFixed(2);
-      const o2Risk = wTemp > 26
-        ? (currentLang === "gu" ? "ઓછો O₂" : "Low O₂")
-        : (currentLang === "gu" ? "O₂ ઉત્તમ" : "O₂ Good");
+      const o2Risk = wTemp > 26 ? (currentLang === "gu" ? "ઓછો O₂" : "Low O₂") : (currentLang === "gu" ? "O₂ ઉત્તમ" : "O₂ Good");
       document.getElementById("vpdSummary").textContent = `VPD: ${vpd} kPa • ${o2Risk}`;
     }
     document.getElementById("hotspotSummary").textContent = `Wi-Fi: ${d.wifi || "Active"}`;
@@ -1270,30 +1241,12 @@
         : "🚨 Reservoir water is LOW — refill tank immediately (Pump Dry-Run Locked).");
     }
     if (!isNaN(ph)) {
-      if (ph < crop.phMin) {
-        score -= 15; if (level === "ok") level = "warn";
-        advice.push(currentLang === "gu"
-          ? `⚠️ pH ઓછું છે (${ph.toFixed(2)}) — pH Up દ્રાવણ ઉમેરો.`
-          : `⚠️ pH is low (${ph.toFixed(2)}) — add pH Up solution.`);
-      } else if (ph > crop.phMax) {
-        score -= 15; if (level === "ok") level = "warn";
-        advice.push(currentLang === "gu"
-          ? `⚠️ pH વધારે છે (${ph.toFixed(2)}) — pH Down દ્રાવણ ઉમેરો.`
-          : `⚠️ pH is high (${ph.toFixed(2)}) — add pH Down solution.`);
-      }
+      if (ph < crop.phMin) { score -= 15; if (level === "ok") level = "warn"; advice.push(currentLang === "gu" ? `⚠️ pH ઓછું છે (${ph.toFixed(2)}) — pH Up ઉમેરો.` : `⚠️ pH is low (${ph.toFixed(2)}) — add pH Up solution.`); }
+      else if (ph > crop.phMax) { score -= 15; if (level === "ok") level = "warn"; advice.push(currentLang === "gu" ? `⚠️ pH વધારે છે (${ph.toFixed(2)}) — pH Down ઉમેરો.` : `⚠️ pH is high (${ph.toFixed(2)}) — add pH Down solution.`); }
     }
     if (!isNaN(tds)) {
-      if (tds < crop.tdsMin) {
-        score -= 15; if (level === "ok") level = "warn";
-        advice.push(currentLang === "gu"
-          ? `⚠️ TDS ઓછું છે (${Math.round(tds)} ppm) — NPK A+B ખાતર ઉમેરો.`
-          : `⚠️ TDS is low (${Math.round(tds)} ppm) — top up NPK A+B nutrients.`);
-      } else if (tds > crop.tdsMax) {
-        score -= 12; if (level === "ok") level = "warn";
-        advice.push(currentLang === "gu"
-          ? `⚠️ TDS વધારે છે (${Math.round(tds)} ppm) — થોડું તાજું પાણી ઉમેરો.`
-          : `⚠️ TDS is high (${Math.round(tds)} ppm) — dilute with fresh RO water.`);
-      }
+      if (tds < crop.tdsMin) { score -= 15; if (level === "ok") level = "warn"; advice.push(currentLang === "gu" ? `⚠️ TDS ઓછું છે (${Math.round(tds)} ppm) — NPK A+B ખાતર ઉમેરો.` : `⚠️ TDS is low (${Math.round(tds)} ppm) — top up NPK A+B nutrients.`); }
+      else if (tds > crop.tdsMax) { score -= 12; if (level === "ok") level = "warn"; advice.push(currentLang === "gu" ? `⚠️ TDS વધારે છે (${Math.round(tds)} ppm) — તાજું પાણી ઉમેરો.` : `⚠️ TDS is high (${Math.round(tds)} ppm) — dilute with fresh RO water.`); }
     }
 
     score = Math.max(10, score);
@@ -1315,7 +1268,135 @@
   }
 
   // =========================================================================
-  // 6. HARDWARE COMMANDS & AUDIT LOGGING
+  // 4. RICH CLICK-TO-INSPECT DEEP-DIVE MODAL (ZOOMED CHART + STATS + GPIO)
+  // =========================================================================
+  function openDeepDive(type) {
+    const crop = CROP_PROFILES[activeCrop];
+    const modal = document.getElementById("deepDiveModal");
+    const chartWrap = document.getElementById("ddChartContainer");
+    const statsRow = document.getElementById("ddStatsRow");
+
+    if (zoomChart) { zoomChart.destroy(); zoomChart = null; }
+
+    if (type === "wiring") {
+      statsRow.style.display = "none";
+      chartWrap.style.display = "none";
+      document.getElementById("ddTitle").textContent = currentLang === "gu" ? "🔌 ESP32 હાર્ડવેર પિનઆઉટ અને વાયરિંગ" : "🔌 ESP32 Hardware GPIO Pinout & Safety";
+      document.getElementById("ddSubtitle").textContent = "ESP32 DevKit V1 • 2 Active Relays + 5 Real Sensors";
+      document.getElementById("ddExplanation").innerHTML =
+        "<strong>Actuators:</strong> Water Pump → <code>GPIO 26 (Relay 1)</code> | Cooling Fan → <code>GPIO 14 (Relay 3)</code> (Grow LEDs run on separate wall plug).<br>" +
+        "<strong>Sensors:</strong> TDS Meter → <code>GPIO 34</code> | pH Probe → <code>GPIO 35</code> | DS18B20 Water Temp → <code>GPIO 4</code> | Float Switch → <code>GPIO 18</code> | DHT11 Air → <code>GPIO 23</code>.";
+      document.getElementById("ddHardwareNote").textContent = "Display: 16x2 I2C LCD on SDA = GPIO 21, SCL = GPIO 22 • Common GND connected across 12V & 5V rails.";
+      modal.classList.add("open");
+      return;
+    }
+
+    if (type === "health") {
+      statsRow.style.display = "grid";
+      chartWrap.style.display = "none";
+      document.getElementById("ddTitle").textContent = currentLang === "gu" ? "🌱 પ્લાન્ટ હેલ્થ અને VPD વિશ્લેષણ" : "🌱 Plant Health Score & VPD Analysis";
+      document.getElementById("ddSubtitle").textContent = `Active Crop: ${currentLang === "gu" ? crop.gu : activeCrop} (${crop.days}-day cycle)`;
+      document.getElementById("ddCur").textContent = document.getElementById("healthGauge").getAttribute("data-label");
+      document.getElementById("ddMinMax").textContent = document.getElementById("vpdSummary").textContent.split("•")[0].replace("VPD:", "").trim();
+      document.getElementById("ddTarget").textContent = "0.8 – 1.2 kPa";
+      document.getElementById("ddExplanation").textContent = currentLang === "gu"
+        ? "આ સ્કોર TDS, pH, પાણીનું તાપમાન અને ટાંકીના સ્તરને ભેગા કરીને છોડની તંદુરસ્તી બતાવે છે. VPD (0.8–1.2 kPa) પાંદડામાંથી પાણી અને પોષક તત્વોના શોષણ માટે ઉત્તમ ગણાય છે."
+        : "Combines TDS, pH, root-zone water temperature, and reservoir water level into a weighted health score. Ideal leafy-green VPD (0.8–1.2 kPa) maximizes nutrient uptake.";
+      document.getElementById("ddHardwareNote").textContent = "Calculated live from GPIO 34, 35, 4, 18, and 23.";
+      modal.classList.add("open");
+      return;
+    }
+
+    statsRow.style.display = "grid";
+    chartWrap.style.display = "block";
+
+    const configs = {
+      tds: {
+        title: currentLang === "gu" ? "🧪 પોષક તત્વો (TDS / EC) વિગતવાર વિશ્લેષણ" : "🧪 Nutrient TDS / EC Deep-Dive",
+        sub: "Analog TDS Probe • ESP32 ADC Pin GPIO 34",
+        cur: `${latestTelemetry.tds ?? "--"} ppm (${latestTelemetry.tds ? (latestTelemetry.tds/500).toFixed(2) : "--"} mS/cm)`,
+        target: `${crop.tdsMin} – ${crop.tdsMax} ppm`,
+        series: sessionHistory.map(p => p.tds),
+        color: "#10b981",
+        exp: currentLang === "gu"
+          ? "ટાંકીના પાણીમાં ઓગળેલા NPK ખાતરની માત્રા માપે છે. જો TDS લક્ષ્ય કરતા ઓછું થાય તો Part A + Part B ખાતર ઉમેરો."
+          : "Measures total dissolved nutrient salts in the NFT reservoir. Low TDS slows leaf growth; excessive TDS causes nutrient burn.",
+        hw: "Calibration: Live multiplier adjustable in Automation & Calibration section."
+      },
+      ph: {
+        title: currentLang === "gu" ? "⚗️ દ્રાવણનું pH વિગતવાર વિશ્લેષણ" : "⚗️ Solution pH Deep-Dive",
+        sub: "PH-4502C Sensor Module • ESP32 Pin GPIO 35",
+        cur: `${latestTelemetry.ph ?? "--"} pH`,
+        target: `${crop.phMin} – ${crop.phMax} pH`,
+        series: sessionHistory.map(p => p.ph),
+        color: "#a855f7",
+        exp: currentLang === "gu"
+          ? "pH 5.5 થી 6.5 વચ્ચે રાખવાથી છોડના મૂળ બધા પોષક તત્વો સરળતાથી શોષી શકે છે."
+          : "Keeping nutrient solution between 5.5 and 6.5 pH ensures maximum solubility of nitrogen, calcium, magnesium, and iron.",
+        hw: "Calibration: Live pH offset trim adjustable in Automation & Calibration section."
+      },
+      waterTemp: {
+        title: currentLang === "gu" ? "🌡️ પાણીનું તાપમાન (DS18B20) વિશ્લેષણ" : "🌡️ Water Temperature Deep-Dive",
+        sub: "Waterproof Digital Probe • OneWire Pin GPIO 4",
+        cur: `${latestTelemetry.waterTemp ?? "--"} °C`,
+        target: "18.0 – 25.0 °C",
+        series: sessionHistory.map(p => p.wTemp),
+        color: "#0ea5e9",
+        exp: currentLang === "gu"
+          ? "ઠંડુ પાણી (18–25°C) વધુ ઓક્સિજન જાળવી રાખે છે અને મૂળને સડતા અટકાવે છે."
+          : "Cooler reservoir water holds higher dissolved oxygen (DO) and prevents root-rot pathogens like Pythium.",
+        hw: "Hardware: Stainless-steel waterproof DS18B20 submerged in main reservoir."
+      },
+      air: {
+        title: currentLang === "gu" ? "🌤️ ગ્રો-ઝોન હવામાન (DHT11) વિશ્લેષણ" : "🌤️ Canopy Air Climate Deep-Dive",
+        sub: "DHT11 Temp & Humidity Sensor • GPIO 23",
+        cur: `${latestTelemetry.airTemp ?? "--"} °C / ${latestTelemetry.humidity ?? "--"}%`,
+        target: "20–29°C • 50–70%",
+        series: sessionHistory.map(p => p.aTemp),
+        color: "#f59e0b",
+        exp: currentLang === "gu"
+          ? "જ્યારે હવાનું તાપમાન સેટ કરેલી સીમાથી વધે ત્યારે કૂલિંગ ફેન (GPIO 14) આપમેળે ચાલુ થઈ જાય છે."
+          : "Automatically triggers the 12V Delta Cooling Fan (Relay 3 / GPIO 14) whenever canopy temperature crosses your Day/Night threshold.",
+        hw: "Automation: Controlled by Day/Night Fan Auto-ON sliders."
+      },
+      waterLevel: {
+        title: currentLang === "gu" ? "💧 ટાંકી પાણીનું સ્તર અને Dry-Run સુરક્ષા" : "💧 Reservoir Level & Dry-Run Safety",
+        sub: "Magnetic Float Switch • Digital Input GPIO 18",
+        cur: latestTelemetry.waterStatus || "--",
+        target: "Normal (Submerged)",
+        series: sessionHistory.map(p => p.tds),
+        color: "#38bdf8",
+        exp: currentLang === "gu"
+          ? "જો ટાંકીમાં પાણી ઘટી જાય તો ફ્લોટ સ્વીચ તરત જ વોટર પંપ (GPIO 26) બંધ કરી દે છે જેથી પંપ ખાલી ચાલીને બળી ન જાય."
+          : "Hardware interlock that immediately cuts power to the 12V Water Pump (GPIO 26) if reservoir water drops below safe intake level.",
+        hw: "Safety Priority: Overrides manual ON commands until water is refilled."
+      }
+    };
+
+    const cfg = configs[type];
+    const valid = cfg.series.filter(v => !isNaN(v));
+    document.getElementById("ddTitle").textContent = cfg.title;
+    document.getElementById("ddSubtitle").textContent = cfg.sub;
+    document.getElementById("ddCur").textContent = cfg.cur;
+    document.getElementById("ddMinMax").textContent = valid.length ? `${Math.min(...valid)} / ${Math.max(...valid)}` : "--";
+    document.getElementById("ddTarget").textContent = cfg.target;
+    document.getElementById("ddExplanation").textContent = cfg.exp;
+    document.getElementById("ddHardwareNote").textContent = cfg.hw;
+
+    zoomChart = new Chart(document.getElementById("ddZoomChart"), {
+      type: "line",
+      data: {
+        labels: sessionHistory.map(p => p.time),
+        datasets: [{ label: cfg.title, data: cfg.series, borderColor: cfg.color, backgroundColor: "rgba(56,189,248,0.16)", fill: true, tension: 0.35 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    modal.classList.add("open");
+  }
+
+  // =========================================================================
+  // 5. HARDWARE COMMANDS, ADMIN CONSOLE & PIN CRUD
   // =========================================================================
   async function sendDeviceCommand(key, val) {
     if (!deviceHasControlPerm) { openAdminModal(); return; }
@@ -1330,10 +1411,7 @@
     if (!deviceHasControlPerm) { openAdminModal(); return; }
     controlState = { pumpMode: "OFF", fanMode: "OFF" };
     highlightControlButtons();
-    await fetch(`${DB_BASE}/control.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ pumpMode: "OFF", fanMode: "OFF" })
-    });
+    await fetch(`${DB_BASE}/control.json`, { method: "PATCH", body: JSON.stringify({ pumpMode: "OFF", fanMode: "OFF" }) });
     await logAuditAction("🛑 EMERGENCY ALL-OFF");
     if (latestTelemetry._isSim) syncAllData();
   }
@@ -1371,18 +1449,10 @@
   async function logAuditAction(actionText) {
     await fetch(`${DB_BASE}/audit_log.json`, {
       method: "POST",
-      body: JSON.stringify({
-        time: new Date().toLocaleTimeString(),
-        deviceName: MY_DEVICE_NAME,
-        ip: MY_PUBLIC_IP,
-        action: actionText
-      })
+      body: JSON.stringify({ time: new Date().toLocaleTimeString(), deviceName: MY_DEVICE_NAME, ip: MY_PUBLIC_IP, action: actionText })
     });
   }
 
-  // =========================================================================
-  // 7. PASSWORDLESS ADMIN CONSOLE + SELF-SERVICE PIN CRUD
-  // =========================================================================
   function updatePermissionUI() {
     const lockBtn = document.getElementById("adminLockBtn");
     const permTag = document.getElementById("permStatusTag");
@@ -1403,7 +1473,7 @@
       document.getElementById("adminLockedNotice").style.display = "block";
       document.getElementById("adminUnlockedArea").style.display = "none";
     } else {
-      lockBtn.textContent = deviceIsBanned ? "⛔ Blocked" : (currentLang === "gu" ? "🔒 View-Only" : "🔒 View-Only");
+      lockBtn.textContent = deviceIsBanned ? "⛔ Blocked" : "🔒 View-Only";
       lockBtn.className = "chip-btn";
       permTag.textContent = deviceIsBanned ? t("blockedByAdmin") : t("lockedView");
       permTag.style.color = "var(--amber)";
@@ -1438,19 +1508,12 @@
   async function verifyOrCreateAdminPin() {
     const entered = document.getElementById("pinEntryInput").value.trim();
     const errEl = document.getElementById("pinErrorMsg");
-    if (entered.length < 4) {
-      errEl.textContent = "Please enter at least 4 digits.";
-      errEl.style.display = "block";
-      return;
-    }
+    if (entered.length < 4) { errEl.textContent = "Please enter at least 4 digits."; errEl.style.display = "block"; return; }
     const keys = Object.keys(adminPinsMap);
     if (keys.length === 0) {
       const label = document.getElementById("firstPinLabelInput").value.trim() || "Master Admin";
       const pinId = "pin_" + Date.now();
-      await fetch(`${DB_BASE}/admin_config/pins/${pinId}.json`, {
-        method: "PUT",
-        body: JSON.stringify({ id: pinId, label, code: entered })
-      });
+      await fetch(`${DB_BASE}/admin_config/pins/${pinId}.json`, { method: "PUT", body: JSON.stringify({ id: pinId, label, code: entered }) });
       isAdminUnlocked = true;
       sessionStorage.setItem("hydro_admin_unlocked", "true");
       closeModal("adminPinModal");
@@ -1468,21 +1531,14 @@
     }
   }
 
-  function lockAdminSession() {
-    isAdminUnlocked = false;
-    sessionStorage.removeItem("hydro_admin_unlocked");
-    updatePermissionUI();
-  }
+  function lockAdminSession() { isAdminUnlocked = false; sessionStorage.removeItem("hydro_admin_unlocked"); updatePermissionUI(); }
 
   async function addOrUpdatePin() {
     const label = document.getElementById("newPinLabel").value.trim() || "Admin PIN";
     const code = document.getElementById("newPinCode").value.trim();
     if (code.length < 4) { alert("PIN must be 4–8 characters."); return; }
     const pinId = "pin_" + Date.now();
-    await fetch(`${DB_BASE}/admin_config/pins/${pinId}.json`, {
-      method: "PUT",
-      body: JSON.stringify({ id: pinId, label, code })
-    });
+    await fetch(`${DB_BASE}/admin_config/pins/${pinId}.json`, { method: "PUT", body: JSON.stringify({ id: pinId, label, code }) });
     document.getElementById("newPinLabel").value = "";
     document.getElementById("newPinCode").value = "";
     await syncAllData();
@@ -1528,9 +1584,7 @@
   async function revokeAllPermissions() {
     const updates = {};
     Object.keys(visitorsMap).forEach(devId => { if (devId !== MY_DEVICE_ID) updates[`${devId}/allowed`] = false; });
-    if (Object.keys(updates).length > 0) {
-      await fetch(`${DB_BASE}/visitors.json`, { method: "PATCH", body: JSON.stringify(updates) });
-    }
+    if (Object.keys(updates).length > 0) await fetch(`${DB_BASE}/visitors.json`, { method: "PATCH", body: JSON.stringify(updates) });
     await logAuditAction("🚫 Revoked ALL non-admin permissions");
     await syncAllData();
     alert(currentLang === "gu" ? "બધા યુઝર્સની પરમિશન રદ થઈ ગઈ!" : "All user permissions revoked!");
@@ -1560,13 +1614,10 @@
     });
   }
 
-  async function clearAuditLog() {
-    await fetch(`${DB_BASE}/audit_log.json`, { method: "DELETE" });
-    await syncAllData();
-  }
+  async function clearAuditLog() { await fetch(`${DB_BASE}/audit_log.json`, { method: "DELETE" }); await syncAllData(); }
 
   // =========================================================================
-  // 8. CHARTS, AGRONOMY, WEATHER & UPGRADED VOICE ASSISTANT
+  // 6. CHARTS, AGRONOMY, WEATHER, VOICE & LANGUAGE TOGGLES
   // =========================================================================
   function initCharts() {
     const baseOpts = {
@@ -1601,7 +1652,7 @@
       const avgTds = Math.round(validTds.reduce((a, b) => a + b, 0) / validTds.length);
       const avgPh = (validPh.reduce((a, b) => a + b, 0) / validPh.length).toFixed(2);
       document.getElementById("sessionStatsRow").textContent =
-        `TDS: Min ${Math.min(...validTds)} / Avg ${avgTds} / Max ${Math.max(...validTds)} ppm  •  pH: Min ${Math.min(...validPh).toFixed(2)} / Avg ${avgPh} / Max ${Math.max(...validPh).toFixed(2)}`;
+        `TDS Avg: ${avgTds} ppm • pH Avg: ${avgPh}`;
     }
   }
 
@@ -1635,15 +1686,13 @@
       };
       wrap.appendChild(btn);
     });
-    document.getElementById("activeCropBadge").textContent = currentLang === "gu" ? CROP_PROFILES[activeCrop].gu : activeCrop;
+    const cropLabel = currentLang === "gu" ? CROP_PROFILES[activeCrop].gu : activeCrop;
+    document.getElementById("activeCropBadge").textContent = `${cropLabel} • Details ↗`;
   }
 
   function updateHarvestTracker() {
     const dateInput = document.getElementById("plantDateInput");
-    if (!dateInput.value) {
-      const d = new Date(); d.setDate(d.getDate() - 12);
-      dateInput.value = d.toISOString().slice(0, 10);
-    }
+    if (!dateInput.value) { const d = new Date(); d.setDate(d.getDate() - 12); dateInput.value = d.toISOString().slice(0, 10); }
     const daysElapsed = Math.max(1, Math.floor((Date.now() - new Date(dateInput.value).getTime()) / 86400000));
     const totalDays = CROP_PROFILES[activeCrop].days;
     const pct = Math.min(100, Math.round((daysElapsed / totalDays) * 100));
@@ -1661,18 +1710,18 @@
     const diff = target - current;
     if (Math.abs(diff) <= 30) {
       out.textContent = currentLang === "gu"
-        ? `✅ હાલનું TDS (${Math.round(current)} ppm) તમારા ${liters}L ટાંકી માટે બરાબર છે.`
-        : `✅ Current TDS (${Math.round(current)} ppm) is already on target for your ${liters}L tank.`;
+        ? `✅ હાલનું TDS (${Math.round(current)} ppm) ${liters}L ટાંકી માટે બરાબર છે.`
+        : `✅ Current TDS (${Math.round(current)} ppm) is on target for ${liters}L.`;
     } else if (diff > 0) {
       const mlEach = ((diff / 100) * 1.5 * liters).toFixed(1);
       out.textContent = currentLang === "gu"
-        ? `➕ ${liters}L ટાંકીમાં TDS ${target} સુધી લઈ જવા આશરે ${mlEach} mL Part A + ${mlEach} mL Part B ઉમેરો.`
-        : `➕ Add approx. ${mlEach} mL Part A + ${mlEach} mL Part B to raise ${liters}L from ${Math.round(current)} to ${target} ppm.`;
+        ? `➕ ${liters}L ટાંકીમાં ${mlEach} mL Part A + ${mlEach} mL Part B ઉમેરો.`
+        : `➕ Add ~${mlEach} mL Part A + ${mlEach} mL Part B for ${liters}L.`;
     } else {
       const addWater = (((current - target) / current) * liters).toFixed(1);
       out.textContent = currentLang === "gu"
-        ? `💧 TDS ઘટાડવા માટે આશરે ${addWater} લિટર તાજું પાણી ઉમેરો.`
-        : `💧 Dilute by replacing approx. ${addWater} Liters with fresh water.`;
+        ? `💧 TDS ઘટાડવા ${addWater}L તાજું પાણી ઉમેરો.`
+        : `💧 Replace ~${addWater}L with fresh water to dilute.`;
     }
   }
 
@@ -1680,18 +1729,12 @@
     try {
       const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=23.83&longitude=73.00&current=temperature_2m,relative_humidity_2m");
       const data = await res.json();
-      if (data?.current) {
-        document.getElementById("outdoorWeather").textContent = `${data.current.temperature_2m}°C / ${data.current.relative_humidity_2m}%`;
-      }
+      if (data?.current) document.getElementById("outdoorWeather").textContent = `${data.current.temperature_2m}°C / ${data.current.relative_humidity_2m}%`;
     } catch {}
   }
 
   function speakText(msg) {
-    if ("speechSynthesis" in window) {
-      const u = new SpeechSynthesisUtterance(msg);
-      u.lang = "en-IN";
-      window.speechSynthesis.speak(u);
-    }
+    if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(msg); u.lang = "en-IN"; window.speechSynthesis.speak(u); }
   }
 
   function startVoiceControl() {
@@ -1702,12 +1745,7 @@
     rec.lang = "en-IN";
     btn.classList.add("voice-listening");
     btn.textContent = "🎙️ Listening...";
-
-    rec.onend = () => {
-      btn.classList.remove("voice-listening");
-      btn.textContent = "🎙️ Voice";
-    };
-
+    rec.onend = () => { btn.classList.remove("voice-listening"); btn.textContent = "🎙️ Voice"; };
     rec.onresult = async (e) => {
       const cmd = e.results[0][0].transcript.toLowerCase();
       if (cmd.includes("pump") && cmd.includes("on")) { await sendDeviceCommand("pumpMode", "ON"); speakText("Water pump turned ON"); }
@@ -1716,23 +1754,10 @@
       else if (cmd.includes("fan") && cmd.includes("on")) { await sendDeviceCommand("fanMode", "ON"); speakText("Cooling fan turned ON"); }
       else if (cmd.includes("fan") && cmd.includes("off")) { await sendDeviceCommand("fanMode", "OFF"); speakText("Cooling fan turned OFF"); }
       else if (cmd.includes("fan") && cmd.includes("auto")) { await sendDeviceCommand("fanMode", "AUTO"); speakText("Cooling fan set to auto"); }
-      else if (cmd.includes("status") || cmd.includes("report")) {
-        speakText(`TDS is ${latestTelemetry.tds} ppm, pH is ${latestTelemetry.ph}, and water temperature is ${latestTelemetry.waterTemp} degrees.`);
-      } else {
-        alert(`Heard: "${cmd}". Try saying "Turn on pump", "Fan off", "Pump auto", or "System status".`);
-      }
+      else if (cmd.includes("status") || cmd.includes("report")) speakText(`TDS is ${latestTelemetry.tds} ppm, pH is ${latestTelemetry.ph}.`);
+      else alert(`Heard: "${cmd}". Try "Turn on pump", "Fan off", or "System status".`);
     };
     rec.start();
-  }
-
-  // =========================================================================
-  // 9. UI HELPERS
-  // =========================================================================
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(tabId).classList.add("active");
-    btn.classList.add("active");
   }
 
   function toggleNutrientUnit() {
@@ -1754,29 +1779,6 @@
     if (Object.keys(latestTelemetry).length) renderTelemetry(latestTelemetry);
   }
 
-  function inspectSensor(type) {
-    const info = {
-      tds: currentLang === "gu"
-        ? ["પોષક તત્વો TDS / EC (GPIO 34)", "ટાંકીના પાણીમાં ઓગળેલા ખાતરનું પ્રમાણ માપે છે."]
-        : ["Nutrient TDS / EC (GPIO 34)", "Measures total dissolved mineral salts in your NFT reservoir using temperature-compensated analog readings."],
-      ph: currentLang === "gu"
-        ? ["દ્રાવણનું pH (GPIO 35)", "પાણીની એસિડિટી માપે છે. pH 5.5 થી 6.5 વચ્ચે રાખવાથી મૂળ ખાતર સારી રીતે શોષે છે."]
-        : ["Solution pH (GPIO 35)", "Measures nutrient acidity via PH-4502C probe. Keeping pH between 5.5 and 6.5 prevents nutrient lockout."],
-      waterTemp: currentLang === "gu"
-        ? ["પાણીનું તાપમાન (GPIO 4 • DS18B20)", "મૂળ પાસેના પાણીનું તાપમાન માપે છે (18–25°C ઉત્તમ ગણાય છે)."]
-        : ["Water Temperature (GPIO 4 • DS18B20)", "Waterproof probe monitoring root-zone temperature. Cooler water (18–25°C) holds more dissolved oxygen."],
-      air: currentLang === "gu"
-        ? ["હવાનું તાપમાન અને ભેજ (GPIO 23 • DHT11)", "છોડની આસપાસની હવા માપીને કૂલિંગ ફેન ઓટોમેટિક ચાલુ-બંધ કરે છે."]
-        : ["Grow-Zone Air Climate (GPIO 23 • DHT11)", "Tracks canopy temperature and humidity to compute VPD and automatically trigger the Delta Cooling Fan."],
-      waterLevel: currentLang === "gu"
-        ? ["ફ્લોટ સ્વીચ સુરક્ષા (GPIO 18)", "ટાંકીમાં પાણી ઓછું થાય ત્યારે પંપને બળી જતો બચાવવા તરત બંધ કરે છે."]
-        : ["Reservoir Float Switch (GPIO 18)", "Hardware dry-run protection switch. Immediately cuts off the 12V water pump if water level drops low."]
-    };
-    document.getElementById("inspectTitle").textContent = info[type][0];
-    document.getElementById("inspectBody").textContent = info[type][1];
-    document.getElementById("inspectModal").classList.add("open");
-  }
-
   function openQrModal() {
     const url = window.location.href;
     document.getElementById("qrUrlText").textContent = url;
@@ -1786,9 +1788,6 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  // =========================================================================
-  // 10. BOOTSTRAP
-  // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
     const labels = { auto: "📡 Data: Auto", demo: "🧪 Data: Demo", live: "🔴 Data: Live Only" };
     document.getElementById("dataModeBtn").textContent = labels[dataMode];
