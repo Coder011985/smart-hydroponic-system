@@ -7,15 +7,12 @@
   <title>Smart Hydroponic System — IoT Command Center</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    /* =======================================================================
-       THEME VARIABLES: DARK (CYBER NIGHT) & LIGHT (COLORFUL DAYLIGHT)
-       ======================================================================= */
     :root, [data-theme="dark"] {
       --bg: #070b14;
       --bg-grad: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 36%),
                  radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 40%),
                  radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.10), transparent 45%);
-      --card: rgba(17, 24, 39, 0.80);
+      --card: rgba(17, 24, 39, 0.82);
       --card-solid: #111827;
       --sub-box: #0f172a;
       --border: rgba(148, 163, 184, 0.18);
@@ -39,7 +36,7 @@
       --bg-grad: radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.18), transparent 38%),
                  radial-gradient(circle at 90% 15%, rgba(14, 165, 233, 0.18), transparent 42%),
                  radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.12), transparent 45%);
-      --card: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.90);
       --card-solid: #ffffff;
       --sub-box: #f1f5f9;
       --border: rgba(15, 23, 42, 0.10);
@@ -94,11 +91,14 @@
     .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
     .brand p { font-size: 0.78rem; color: var(--muted); }
 
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .status-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
       background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .status-pill.sim {
+      background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4);
     }
     .status-pill.offline {
       background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.4);
@@ -113,13 +113,14 @@
     }
 
     .chip-btn {
-      padding: 7px 12px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 7px 11px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--sub-box); color: var(--text);
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
       transition: transform 0.2s, border-color 0.2s, background-color 0.3s;
     }
     .chip-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
     .chip-btn.admin-active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: var(--purple); }
+    .chip-btn.voice-listening { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
 
     /* Navigation Tabs */
     .nav-tabs {
@@ -156,13 +157,20 @@
     .advisor-banner.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
     .advisor-banner.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
 
-    /* Grids & Colorful Accent Cards */
+    /* Balanced Responsive Grids (3x2 on desktop for 6 cards, 2x2 for 4 cards) */
     .grid-sensors {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px;
     }
     .grid-2 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px;
     }
+    @media (max-width: 960px) {
+      .grid-sensors { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-sensors, .grid-2 { grid-template-columns: 1fr; }
+    }
+
     .card {
       background: var(--card); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: var(--radius);
@@ -231,7 +239,7 @@
     .seg-btn.active-auto { background: rgba(56, 189, 248, 0.22); border-color: var(--blue); color: var(--blue); }
     .seg-btn.active-on   { background: rgba(16, 185, 129, 0.24); border-color: var(--accent); color: var(--accent); }
     .seg-btn.active-off  { background: rgba(239, 68, 68, 0.20); border-color: var(--danger); color: var(--danger); }
-    .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .seg-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .spin-icon { display: inline-block; transition: 0.3s; }
     .spinning { animation: spin 1.1s linear infinite; color: var(--accent); }
@@ -241,10 +249,10 @@
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.55);
       background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(220,38,38,0.32));
       color: var(--danger); font-weight: 800; font-size: 0.88rem; cursor: pointer; margin-top: 12px;
-      transition: transform 0.2s;
+      transition: transform 0.2s, opacity 0.2s;
     }
     .emergency-btn:hover:not(:disabled) { transform: scale(1.01); }
-    .emergency-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .emergency-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     /* SVG Schematic & Animated Water Waves */
     .schematic-box {
@@ -269,9 +277,10 @@
     .btn-primary {
       padding: 9px 14px; border-radius: 10px; border: none;
       background: linear-gradient(135deg, #10b981, #0284c7); color: #fff;
-      font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: transform 0.2s;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
     }
-    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-danger {
       padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.45);
       background: rgba(239,68,68,0.16); color: var(--danger); font-weight: 700; font-size: 0.8rem; cursor: pointer;
@@ -296,7 +305,6 @@
       max-width: 480px; width: 100%; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
 
-    /* Print A4 Report */
     @media print {
       body { background: #fff !important; color: #000 !important; }
       .topbar, .nav-tabs, .no-print { display: none !important; }
@@ -319,15 +327,16 @@
     </div>
 
     <div class="header-actions">
-      <span id="espStatusBadge" class="status-pill offline">
+      <span id="espStatusBadge" class="status-pill sim">
         <span class="pulse-dot"></span>
-        <span id="espStatusText">Waiting for ESP32...</span>
+        <span id="espStatusText">Auto: Demo Simulation</span>
       </span>
+      <button class="chip-btn" id="dataModeBtn" onclick="cycleDataMode()">📡 Data: Auto</button>
       <button class="chip-btn" id="themeToggleBtn" onclick="cycleThemeMode()">🌓 Theme: Auto</button>
       <button class="chip-btn" id="unitToggleBtn" onclick="toggleNutrientUnit()">Unit: ppm</button>
       <button class="chip-btn" id="langToggleBtn" onclick="toggleLanguage()">ગુજરાતી</button>
       <button class="chip-btn" id="voiceBtn" onclick="startVoiceControl()">🎙️ Voice</button>
-      <button class="chip-btn" onclick="openQrModal()">📱 QR Demo</button>
+      <button class="chip-btn" onclick="openQrModal()">📱 QR</button>
       <button class="chip-btn" id="adminLockBtn" onclick="openAdminModal()">🔒 View-Only</button>
     </div>
   </header>
@@ -348,11 +357,11 @@
   </div>
 
   <!-- =========================================================
-       TAB 1: LIVE DASHBOARD
+       TAB 1: LIVE DASHBOARD (3x2 Balanced Sensor Grid)
        ========================================================= -->
   <section id="tab-dashboard" class="tab-panel active">
     <div class="grid-sensors">
-      <!-- Health Score Card -->
+      <!-- 1. Health Score Card -->
       <div class="card accent-emerald">
         <div class="card-header">
           <span class="card-title" data-i18n="healthScore">Plant Health Score</span>
@@ -368,72 +377,71 @@
         </div>
       </div>
 
-      <!-- TDS / EC Card -->
+      <!-- 2. TDS / EC Card -->
       <div class="card accent-emerald clickable" onclick="inspectSensor('tds')">
         <div class="card-header">
-          <span class="card-title" id="tdsCardTitle">Nutrient TDS</span>
+          <span class="card-title" id="tdsCardTitle" data-i18n="cardTds">Nutrient TDS</span>
           <span>🧪</span>
         </div>
         <div class="card-val"><span id="valTds">--</span> <span class="card-unit" id="unitTds">ppm</span></div>
         <div class="card-sub" id="subTds">Target: 800 – 950 ppm</div>
       </div>
 
-      <!-- Solution pH Card -->
+      <!-- 3. Solution pH Card -->
       <div class="card accent-purple clickable" onclick="inspectSensor('ph')">
         <div class="card-header">
-          <span class="card-title">Solution pH</span>
+          <span class="card-title" data-i18n="cardPh">Solution pH</span>
           <span>⚗️</span>
         </div>
         <div class="card-val"><span id="valPh">--</span> <span class="card-unit">pH</span></div>
         <div class="card-sub" id="subPh">Target: 5.5 – 6.5 pH</div>
       </div>
 
-      <!-- Water Temperature Card -->
+      <!-- 4. Water Temperature Card -->
       <div class="card accent-cyan clickable" onclick="inspectSensor('waterTemp')">
         <div class="card-header">
-          <span class="card-title">Water Temp (DS18B20)</span>
+          <span class="card-title" data-i18n="cardWaterTemp">Water Temp (DS18B20)</span>
           <span>🌡️</span>
         </div>
         <div class="card-val"><span id="valWaterTemp">--</span> <span class="card-unit">°C</span></div>
         <div class="card-sub" id="subWaterTemp">Optimal: 18 – 25 °C</div>
       </div>
 
-      <!-- Air Temp & Humidity Card -->
+      <!-- 5. Air Temp & Humidity Card -->
       <div class="card accent-amber clickable" onclick="inspectSensor('air')">
         <div class="card-header">
-          <span class="card-title">Grow Zone Air (DHT11)</span>
+          <span class="card-title" data-i18n="cardAir">Grow Zone Air (DHT11)</span>
           <span>🌤️</span>
         </div>
         <div class="card-val"><span id="valAirTemp">--</span><span class="card-unit">°C</span> / <span id="valHumidity">--</span><span class="card-unit">%</span></div>
-        <div class="card-sub" id="subAir">Outdoor: <span id="outdoorWeather">--</span></div>
+        <div class="card-sub" id="subAir"><span data-i18n="outdoorLbl">Outdoor:</span> <span id="outdoorWeather">--</span></div>
       </div>
 
-      <!-- Reservoir Level Card -->
+      <!-- 6. Reservoir Level Card -->
       <div class="card accent-blue clickable" onclick="inspectSensor('waterLevel')">
         <div class="card-header">
-          <span class="card-title">Reservoir Level</span>
+          <span class="card-title" data-i18n="cardLevel">Reservoir Level</span>
           <span>💧</span>
         </div>
         <div class="card-val" id="valWaterStatus" style="font-size:1.45rem; padding-top:4px;">--</div>
-        <div class="card-sub" id="subWaterStatus">Float Switch (GPIO 18)</div>
+        <div class="card-sub" id="subWaterStatus" data-i18n="floatSub">Float Switch (GPIO 18)</div>
       </div>
     </div>
 
     <!-- Quick Relay Controls + Live Animated SVG Schematic -->
     <div class="grid-2">
-      <!-- Quick Hardware Control Card -->
       <div class="card accent-blue">
         <div class="card-header">
-          <span class="card-title">Quick Actuator Control (2 Relays)</span>
+          <span class="card-title" data-i18n="quickCtrlTitle">Quick Actuator Control (2 Relays)</span>
           <span id="permStatusTag" style="font-size:0.75rem; font-weight:700; color:var(--amber);">🔒 Locked (View-Only)</span>
         </div>
 
         <div id="pumpActuatorBox" class="actuator-box" style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><span id="pumpSpin" class="spin-icon">💧</span> <strong>Water Pump</strong> (Relay 1 • G26)</span>
+            <span><span id="pumpSpin" class="spin-icon">💧</span> <strong data-i18n="pumpName">Water Pump</strong> (Relay 1 • G26)</span>
             <span id="pumpLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
           </div>
-          <div id="dryRunWarning" style="display:none; color:var(--danger); font-size:0.78rem; margin-top:4px; font-weight:700;">
+          <div id="dryRunWarning" style="display:none; color:var(--danger); font-size:0.78rem; margin-top:4px; font-weight:700;" data-i18n="dryRunWarn">
             ⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)
           </div>
           <div class="seg-group">
@@ -445,7 +453,7 @@
 
         <div id="fanActuatorBox" class="actuator-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><span id="fanSpin" class="spin-icon">🌀</span> <strong>Cooling Fan</strong> (Relay 3 • G14)</span>
+            <span><span id="fanSpin" class="spin-icon">🌀</span> <strong data-i18n="fanName">Cooling Fan</strong> (Relay 3 • G14)</span>
             <span id="fanLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
           </div>
           <div class="seg-group">
@@ -455,29 +463,22 @@
           </div>
         </div>
 
-        <button class="emergency-btn ctrl-input" onclick="emergencyAllOff()">🛑 EMERGENCY ALL-OFF (Pump & Fan)</button>
+        <button class="emergency-btn ctrl-input" onclick="emergencyAllOff()" data-i18n="emergencyBtn">🛑 EMERGENCY ALL-OFF (Pump & Fan)</button>
       </div>
 
       <!-- Animated SVG System Schematic -->
       <div class="card accent-cyan">
         <div class="card-header">
-          <span class="card-title">Live NFT System Schematic</span>
-          <span style="font-size:0.75rem; color:var(--muted);">Animated Water Wave & Airflow</span>
+          <span class="card-title" data-i18n="schematicTitle">Live NFT System Schematic</span>
+          <span style="font-size:0.75rem; color:var(--muted);" data-i18n="schematicSub">Animated Water Wave & Airflow</span>
         </div>
         <div class="schematic-box">
           <svg viewBox="0 0 520 215" width="100%" height="198">
-            <!-- NFT Grow Pipe -->
             <rect x="40" y="22" width="440" height="38" rx="12" fill="#0f766e" stroke="#10b981" stroke-width="2"/>
             <text x="60" y="46" fill="#ecfdf5" font-size="12" font-weight="bold">🌱 NFT PVC Grow Channel (Lettuce / Herbs)</text>
-
-            <!-- Supply Pipe (Pump -> Channel) -->
             <path id="svgSupplyPipe" d="M 110 145 L 110 60" fill="none" stroke-width="6" class="flow-line"/>
-            <!-- Return Drain Pipe (Channel -> Tank) -->
             <path id="svgDrainPipe" d="M 410 60 L 410 145" fill="none" stroke-width="6" class="flow-line"/>
-
-            <!-- Reservoir Tank -->
             <rect x="65" y="135" width="390" height="66" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="2.5"/>
-            <!-- Animated Water Wave Fill -->
             <g clip-path="url(#tankClip)">
               <rect id="svgWaterFill" x="67" y="154" width="386" height="45" fill="rgba(14, 165, 233, 0.35)"/>
               <path class="wave-anim" d="M 55 154 Q 130 146 205 154 T 355 154 T 475 154 L 475 202 L 55 202 Z" fill="rgba(56, 189, 248, 0.32)"/>
@@ -486,8 +487,6 @@
               <rect x="67" y="137" width="386" height="62" rx="10"/>
             </clipPath>
             <text x="85" y="179" fill="#f0f9ff" font-size="12" font-weight="bold" id="svgTankLabel">Reservoir Tank • TDS: -- ppm | pH: --</text>
-
-            <!-- Fan Unit -->
             <rect x="195" y="76" width="130" height="42" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
             <text x="212" y="102" fill="#f8fafc" font-size="12" font-weight="bold" id="svgFanLabel">🌀 Fan: IDLE</text>
           </svg>
@@ -503,47 +502,47 @@
     <div class="grid-2">
       <div class="card accent-amber">
         <div class="card-header">
-          <span class="card-title">Day / Night Automation Profiles</span>
-          <span id="activePeriodBadge" style="font-size:0.78rem; color:var(--accent); font-weight:700;">Auto-Synced</span>
+          <span class="card-title" data-i18n="dayNightTitle">Day / Night Automation Profiles</span>
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">Auto-Synced</span>
         </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-          ESP32 reads these thresholds from Firebase (<code>/settings</code>) automatically—no USB re-flashing needed.
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;" data-i18n="dayNightDesc">
+          ESP32 reads these thresholds from Firebase (/settings) automatically—no USB re-flashing needed.
         </p>
 
-        <label style="font-size:0.82rem; font-weight:600;">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM): <strong id="lblDayFan">30</strong> °C</label>
+        <label style="font-size:0.82rem; font-weight:600;"><span data-i18n="dayFanLbl">☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):</span> <strong id="lblDayFan">30</strong> °C</label>
         <input type="range" min="25" max="38" step="0.5" value="30" id="setDayFanTemp" oninput="document.getElementById('lblDayFan').textContent=this.value" />
 
-        <label style="font-size:0.82rem; font-weight:600;">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM): <strong id="lblNightFan">28</strong> °C</label>
+        <label style="font-size:0.82rem; font-weight:600;"><span data-i18n="nightFanLbl">🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):</span> <strong id="lblNightFan">28</strong> °C</label>
         <input type="range" min="22" max="35" step="0.5" value="28" id="setNightFanTemp" oninput="document.getElementById('lblNightFan').textContent=this.value" />
 
-        <label style="font-size:0.82rem; font-weight:600;">💧 Pump Cycle Mode:</label>
+        <label style="font-size:0.82rem; font-weight:600;" data-i18n="pumpCycleLbl">💧 Pump Cycle Mode:</label>
         <select id="setPumpSchedule">
           <option value="continuous">Continuous Circulation (24/7 NFT Flow)</option>
           <option value="15on45off">15 min ON / 45 min OFF (Energy Saver)</option>
           <option value="30on30off">30 min ON / 30 min OFF (Balanced)</option>
         </select>
 
-        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveAutomationSettings()">
+        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveAutomationSettings()" data-i18n="saveAutoBtn">
           💾 Save Automation Settings to Firebase
         </button>
       </div>
 
       <div class="card accent-purple">
         <div class="card-header">
-          <span class="card-title">Remote Sensor Calibration & Diagnostics</span>
+          <span class="card-title" data-i18n="calibTitle">Remote Sensor Calibration & Diagnostics</span>
           <span style="font-size:0.78rem; color:var(--blue); font-weight:700;">Live Trim</span>
         </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;" data-i18n="calibDesc">
           Trim probe offsets live if pH or TDS drifts slightly over time.
         </p>
 
-        <label style="font-size:0.82rem; font-weight:600;">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
+        <label style="font-size:0.82rem; font-weight:600;" data-i18n="phOffsetLbl">pH Offset Adjustment (e.g., -0.20 to +0.20):</label>
         <input type="number" step="0.05" min="-1.5" max="1.5" value="0.00" id="setPhOffset" />
 
-        <label style="font-size:0.82rem; font-weight:600; margin-top:10px; display:block;">TDS Calibration Multiplier (Default 1.00):</label>
+        <label style="font-size:0.82rem; font-weight:600; margin-top:10px; display:block;" data-i18n="tdsFactorLbl">TDS Calibration Multiplier (Default 1.00):</label>
         <input type="number" step="0.02" min="0.5" max="1.5" value="1.00" id="setTdsFactor" />
 
-        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveCalibrationSettings()">
+        <button class="btn-primary ctrl-input" style="margin-top:14px; width:100%;" onclick="saveCalibrationSettings()" data-i18n="applyCalibBtn">
           🎯 Apply Calibration Offsets
         </button>
 
@@ -555,52 +554,52 @@
   </section>
 
   <!-- =========================================================
-       TAB 3: REAL-TIME GRAPHS & CSV EXPORT
+       TAB 3: REAL-TIME GRAPHS (2x2 Balanced Grid)
        ========================================================= -->
   <section id="tab-graphs" class="tab-panel">
     <div class="card accent-blue" style="margin-bottom:16px;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
-          <span class="card-title">Session Telemetry Analytics</span>
+          <span class="card-title" data-i18n="analyticsTitle">Session Telemetry Analytics</span>
           <p id="sessionStatsRow" style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-            TDS Min/Max/Avg: -- | pH Min/Max/Avg: -- | Water Temp Min/Max/Avg: --
+            TDS Min/Max/Avg: -- | pH Min/Max/Avg: --
           </p>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn-primary" onclick="exportCsvReport()">📥 Export CSV Log</button>
-          <button class="chip-btn" onclick="window.print()">🖨️ Print A4 Report</button>
+          <button class="btn-primary" onclick="exportCsvReport()" data-i18n="exportCsvBtn">📥 Export CSV Log</button>
+          <button class="chip-btn" onclick="window.print()" data-i18n="printBtn">🖨️ Print A4 Report</button>
         </div>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="card accent-emerald">
-        <div class="card-header"><span class="card-title">Nutrient TDS Trend (ppm)</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="chartTdsTitle">Nutrient TDS Trend (ppm)</span></div>
         <div class="chart-wrap"><canvas id="chartTds"></canvas></div>
       </div>
       <div class="card accent-purple">
-        <div class="card-header"><span class="card-title">Solution pH Trend</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="chartPhTitle">Solution pH Trend</span></div>
         <div class="chart-wrap"><canvas id="chartPh"></canvas></div>
       </div>
       <div class="card accent-amber">
-        <div class="card-header"><span class="card-title">Water vs. Air Temperature (°C)</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="chartTempTitle">Water vs. Air Temperature (°C)</span></div>
         <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
       </div>
       <div class="card accent-cyan">
-        <div class="card-header"><span class="card-title">Grow-Zone Air Humidity (%)</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="chartHumTitle">Grow-Zone Air Humidity (%)</span></div>
         <div class="chart-wrap"><canvas id="chartHum"></canvas></div>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       TAB 4: CROP PROFILES, CALCULATORS & HARVEST TRACKER
+       TAB 4: CROP PROFILES, CALCULATORS & HARVEST TRACKER (2x2 Grid)
        ========================================================= -->
   <section id="tab-agronomy" class="tab-panel">
     <div class="grid-2">
       <div class="card accent-emerald">
         <div class="card-header">
-          <span class="card-title">One-Tap Crop Profile Selector</span>
+          <span class="card-title" data-i18n="cropSelectTitle">One-Tap Crop Profile Selector</span>
           <span id="cropTargetSummary" style="font-size:0.78rem; color:var(--accent); font-weight:700;">800–950 ppm • 5.5–6.5 pH</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px; margin-top:8px;" id="cropPresetButtons"></div>
@@ -608,10 +607,10 @@
 
       <div class="card accent-blue">
         <div class="card-header">
-          <span class="card-title">Growth Stage & Harvest Countdown</span>
+          <span class="card-title" data-i18n="harvestTitle">Growth Stage & Harvest Countdown</span>
           <span id="harvestDaysBadge" style="font-size:0.8rem; color:var(--blue); font-weight:800;">Day 12 / 35</span>
         </div>
-        <label style="font-size:0.8rem; font-weight:600;">Batch Planting Date:</label>
+        <label style="font-size:0.8rem; font-weight:600;" data-i18n="plantDateLbl">Batch Planting Date:</label>
         <input type="date" id="plantDateInput" onchange="updateHarvestTracker()" />
         <div style="margin-top:12px; background:var(--sub-box); border-radius:999px; height:12px; overflow:hidden;">
           <div id="harvestProgressBar" style="height:100%; width:35%; background:linear-gradient(90deg,#10b981,#0ea5e9);"></div>
@@ -623,32 +622,32 @@
 
       <div class="card accent-cyan">
         <div class="card-header">
-          <span class="card-title">Nutrient Tank Mixing Calculator</span>
+          <span class="card-title" data-i18n="tankCalcTitle">Nutrient Tank Mixing Calculator</span>
           <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">NPK A+B Helper</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
-            <label style="font-size:0.78rem; font-weight:600;">Tank Volume (Liters):</label>
+            <label style="font-size:0.78rem; font-weight:600;" data-i18n="tankVolLbl">Tank Volume (Liters):</label>
             <input type="number" id="calcTankLiters" value="15" min="1" max="500" oninput="calculateNutrientMix()" />
           </div>
           <div>
-            <label style="font-size:0.78rem; font-weight:600;">Target TDS (ppm):</label>
+            <label style="font-size:0.78rem; font-weight:600;" data-i18n="targetTdsLbl">Target TDS (ppm):</label>
             <input type="number" id="calcTargetTds" value="900" min="200" max="2500" oninput="calculateNutrientMix()" />
           </div>
         </div>
         <div id="calcMixResult" style="margin-top:12px; padding:10px; border-radius:10px; background:var(--sub-box); font-size:0.82rem; font-weight:600; color:var(--blue);">
-          Waiting for live TDS reading to calculate exact top-up...
+          Calculating...
         </div>
       </div>
 
       <div class="card accent-emerald">
         <div class="card-header">
-          <span class="card-title">Resource & Sustainability Impact</span>
+          <span class="card-title" data-i18n="sustainTitle">Resource & Sustainability Impact</span>
           <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">~90% Water Saved</span>
         </div>
-        <p style="font-size:0.84rem; margin-bottom:6px;">💧 Estimated Water Saved vs. Soil: <strong id="statWaterSaved" style="color:var(--accent);">142 Liters</strong></p>
-        <p style="font-size:0.84rem; margin-bottom:6px;">⚡ Est. Daily Pump + ESP32 Power: <strong style="color:var(--blue);">~0.18 kWh (₹1.40/day)</strong></p>
-        <p style="font-size:0.8rem; color:var(--muted);">Closed-loop NFT recirculation eliminates soil runoff and evaporation losses.</p>
+        <p style="font-size:0.84rem; margin-bottom:6px;">💧 <span data-i18n="waterSavedLbl">Estimated Water Saved vs. Soil:</span> <strong style="color:var(--accent);">142 Liters</strong></p>
+        <p style="font-size:0.84rem; margin-bottom:6px;">⚡ <span data-i18n="powerEstLbl">Est. Daily Pump + ESP32 Power:</span> <strong style="color:var(--blue);">~0.18 kWh (₹1.40/day)</strong></p>
+        <p style="font-size:0.8rem; color:var(--muted);" data-i18n="sustainDesc">Closed-loop NFT recirculation eliminates soil runoff and evaporation losses.</p>
       </div>
     </div>
   </section>
@@ -658,25 +657,25 @@
        ========================================================= -->
   <section id="tab-admin" class="tab-panel">
     <div id="adminLockedNotice" class="card accent-purple" style="text-align:center; padding:28px;">
-      <h3>🔒 Admin Console Locked</h3>
-      <p style="color:var(--muted); font-size:0.86rem; margin:8px 0 16px;">
+      <h3 data-i18n="adminLockedTitle">🔒 Admin Console Locked</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin:8px 0 16px;" data-i18n="adminLockedDesc">
         Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.
       </p>
-      <button class="btn-primary" onclick="openAdminModal()">🔑 Unlock or Create Admin PIN</button>
+      <button class="btn-primary" onclick="openAdminModal()" data-i18n="unlockAdminBtn">🔑 Unlock or Create Admin PIN</button>
     </div>
 
     <div id="adminUnlockedArea" style="display:none;">
       <div class="card accent-purple" style="margin-bottom:16px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <span class="card-title" style="color:var(--purple);">🛡️ Admin Master Access Control</span>
-            <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+            <span class="card-title" style="color:var(--purple);" data-i18n="adminMasterTitle">🛡️ Admin Master Access Control</span>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;" data-i18n="adminMasterDesc">
               Control who can operate Pump & Fan buttons without logins or registration.
             </p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-danger" onclick="revokeAllPermissions()">🚫 Revoke All User Permissions</button>
-            <button class="chip-btn" onclick="lockAdminSession()">🔒 Lock Admin</button>
+            <button class="btn-danger" onclick="revokeAllPermissions()" data-i18n="revokeAllBtn">🚫 Revoke All User Permissions</button>
+            <button class="chip-btn" onclick="lockAdminSession()" data-i18n="lockAdminBtn">🔒 Lock Admin</button>
           </div>
         </div>
       </div>
@@ -684,12 +683,12 @@
       <div class="grid-2">
         <div class="card accent-blue">
           <div class="card-header">
-            <span class="card-title">Admin PIN Manager (Add / Update / Delete)</span>
+            <span class="card-title" data-i18n="pinMgrTitle">Admin PIN Manager (Add / Update / Delete)</span>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:10px;">
             <input type="text" id="newPinLabel" placeholder="Label (e.g. Yash Master)" />
             <input type="password" id="newPinCode" placeholder="4-6 Digit PIN" maxlength="8" />
-            <button class="btn-primary" onclick="addOrUpdatePin()">+ Add PIN</button>
+            <button class="btn-primary" onclick="addOrUpdatePin()" data-i18n="addPinBtn">+ Add PIN</button>
           </div>
           <table>
             <thead>
@@ -701,7 +700,7 @@
 
         <div class="card accent-emerald">
           <div class="card-header">
-            <span class="card-title">Connected Devices & IP Permissions</span>
+            <span class="card-title" data-i18n="visitorsTitle">Connected Devices & IP Permissions</span>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -716,8 +715,8 @@
 
       <div class="card accent-amber" style="margin-top:16px;">
         <div class="card-header">
-          <span class="card-title">Hardware Control Audit Log</span>
-          <button class="btn-danger" onclick="clearAuditLog()">Clear Log</button>
+          <span class="card-title" data-i18n="auditTitle">Hardware Control Audit Log</span>
+          <button class="btn-danger" onclick="clearAuditLog()" data-i18n="clearLogBtn">Clear Log</button>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -778,9 +777,162 @@
 
 <script>
   // =========================================================================
-  // 0. THEME ENGINE: AUTO (DEVICE OS), LIGHT (COLORFUL), DARK (CYBER)
+  // 0. FULL BILINGUAL TRANSLATION DICTIONARY (ENGLISH + GUJARATI)
   // =========================================================================
-  let themePreference = localStorage.getItem("hydro_theme_pref") || "auto"; // 'auto' | 'light' | 'dark'
+  const I18N = {
+    en: {
+      appTitle: "Smart Hydroponic Command Center",
+      tabDash: "📊 Live Dashboard",
+      tabCtrl: "🎛️ Controls & Automation",
+      tabGraph: "📈 Real-Time Graphs",
+      tabAgro: "🌿 Crop & Calculators",
+      tabAdmin: "🛡️ Admin & System",
+      healthScore: "Plant Health Score",
+      cardTds: "Nutrient TDS",
+      cardEc: "Nutrient EC",
+      cardPh: "Solution pH",
+      cardWaterTemp: "Water Temp (DS18B20)",
+      cardAir: "Grow Zone Air (DHT11)",
+      outdoorLbl: "Outdoor:",
+      cardLevel: "Reservoir Level",
+      floatSub: "Float Switch (GPIO 18)",
+      quickCtrlTitle: "Quick Actuator Control (2 Relays)",
+      pumpName: "Water Pump",
+      fanName: "Cooling Fan",
+      dryRunWarn: "⚠️ DRY-RUN SAFETY LOCK ACTIVE (Low Reservoir Water)",
+      emergencyBtn: "🛑 EMERGENCY ALL-OFF (Pump & Fan)",
+      schematicTitle: "Live NFT System Schematic",
+      schematicSub: "Animated Water Wave & Airflow",
+      dayNightTitle: "Day / Night Automation Profiles",
+      dayNightDesc: "ESP32 reads these thresholds from Firebase (/settings) automatically—no USB re-flashing needed.",
+      dayFanLbl: "☀️ Daytime Fan Auto-ON Temp (6 AM – 7 PM):",
+      nightFanLbl: "🌙 Nighttime Fan Auto-ON Temp (7 PM – 6 AM):",
+      pumpCycleLbl: "💧 Pump Cycle Mode:",
+      saveAutoBtn: "💾 Save Automation Settings to Firebase",
+      calibTitle: "Remote Sensor Calibration & Diagnostics",
+      calibDesc: "Trim probe offsets live if pH or TDS drifts slightly over time.",
+      phOffsetLbl: "pH Offset Adjustment (e.g., -0.20 to +0.20):",
+      tdsFactorLbl: "TDS Calibration Multiplier (Default 1.00):",
+      applyCalibBtn: "🎯 Apply Calibration Offsets",
+      analyticsTitle: "Session Telemetry Analytics",
+      exportCsvBtn: "📥 Export CSV Log",
+      printBtn: "🖨️ Print A4 Report",
+      chartTdsTitle: "Nutrient TDS Trend (ppm)",
+      chartPhTitle: "Solution pH Trend",
+      chartTempTitle: "Water vs. Air Temperature (°C)",
+      chartHumTitle: "Grow-Zone Air Humidity (%)",
+      cropSelectTitle: "One-Tap Crop Profile Selector",
+      harvestTitle: "Growth Stage & Harvest Countdown",
+      plantDateLbl: "Batch Planting Date:",
+      tankCalcTitle: "Nutrient Tank Mixing Calculator",
+      tankVolLbl: "Tank Volume (Liters):",
+      targetTdsLbl: "Target TDS (ppm):",
+      sustainTitle: "Resource & Sustainability Impact",
+      waterSavedLbl: "Estimated Water Saved vs. Soil:",
+      powerEstLbl: "Est. Daily Pump + ESP32 Power:",
+      sustainDesc: "Closed-loop NFT recirculation eliminates soil runoff and evaporation losses.",
+      adminLockedTitle: "🔒 Admin Console Locked",
+      adminLockedDesc: "Visitors can view live telemetry in View-Only mode. Unlock with your Admin PIN to manage device permissions, PINs, and IP rules.",
+      unlockAdminBtn: "🔑 Unlock or Create Admin PIN",
+      adminMasterTitle: "🛡️ Admin Master Access Control",
+      adminMasterDesc: "Control who can operate Pump & Fan buttons without logins or registration.",
+      revokeAllBtn: "🚫 Revoke All User Permissions",
+      lockAdminBtn: "🔒 Lock Admin",
+      pinMgrTitle: "Admin PIN Manager (Add / Update / Delete)",
+      addPinBtn: "+ Add PIN",
+      visitorsTitle: "Connected Devices & IP Permissions",
+      auditTitle: "Hardware Control Audit Log",
+      clearLogBtn: "Clear Log",
+      optGrowth: "Optimal Growth",
+      needsAttn: "Needs Attention",
+      critAlert: "Critical Alert",
+      lockedView: "🔒 Locked (View-Only)",
+      adminUnlocked: "🛡️ Admin Unlocked",
+      authByAdmin: "✅ Authorized by Admin",
+      blockedByAdmin: "⛔ Blocked by Admin"
+    },
+    gu: {
+      appTitle: "સ્માર્ટ હાઇડ્રોપોનિક કમાન્ડ સેન્ટર",
+      tabDash: "📊 લાઈવ ડેશબોર્ડ",
+      tabCtrl: "🎛️ કંટ્રોલ અને ઓટોમેશન",
+      tabGraph: "📈 લાઈવ ગ્રાફ",
+      tabAgro: "🌿 પાક અને કેલ્ક્યુલેટર",
+      tabAdmin: "🛡️ એડમિન અને સિસ્ટમ",
+      healthScore: "પ્લાન્ટ હેલ્થ સ્કોર",
+      cardTds: "પોષક તત્વો (TDS)",
+      cardEc: "પોષક તત્વો (EC)",
+      cardPh: "દ્રાવણનું pH",
+      cardWaterTemp: "પાણીનું તાપમાન (DS18B20)",
+      cardAir: "ગ્રો-ઝોન હવા (DHT11)",
+      outdoorLbl: "બહારનું હવામાન:",
+      cardLevel: "ટાંકીમાં પાણીનું સ્તર",
+      floatSub: "ફ્લોટ સ્વીચ સુરક્ષા (GPIO 18)",
+      quickCtrlTitle: "ઝડપી પંપ અને ફેન કંટ્રોલ (૨ રિલે)",
+      pumpName: "વોટર પંપ",
+      fanName: "કૂલિંગ ફેન",
+      dryRunWarn: "⚠️ ટાંકીમાં પાણી ઓછું છે — પંપ સુરક્ષા લોક ચાલુ",
+      emergencyBtn: "🛑 ઇમરજન્સી ALL-OFF (પંપ અને ફેન બંધ)",
+      schematicTitle: "લાઈવ NFT સિસ્ટમ ડાયાગ્રામ",
+      schematicSub: "પાણીનો પ્રવાહ અને હવા સંચાલન",
+      dayNightTitle: "દિવસ અને રાતના ઓટોમેશન સેટિંગ્સ",
+      dayNightDesc: "ESP32 આ સેટિંગ્સ સીધા Firebase માંથી વાંચે છે — USB કેબલ લગાવવાની જરૂર નથી.",
+      dayFanLbl: "☀️ દિવસનું ફેન ઓટો-ચાલુ તાપમાન (સવારે ૬ – સાંજે ૭):",
+      nightFanLbl: "🌙 રાતનું ફેન ઓટો-ચાલુ તાપમાન (સાંજે ૭ – સવારે ૬):",
+      pumpCycleLbl: "💧 પંપ ચાલવાનો સમય (Cycle Mode):",
+      saveAutoBtn: "💾 ઓટોમેશન સેટિંગ્સ સેવ કરો",
+      calibTitle: "રિમોટ સેન્સર કેલિબ્રેશન અને તપાસ",
+      calibDesc: "જો pH કે TDS માપમાં થોડો ફેરફાર જણાય તો અહીંથી સુધારો.",
+      phOffsetLbl: "pH ઓફસેટ સુધારો (દા.ત. -0.20 થી +0.20):",
+      tdsFactorLbl: "TDS કેલિબ્રેશન ગુણાંક (સામાન્ય 1.00):",
+      applyCalibBtn: "🎯 કેલિબ્રેશન લાગુ કરો",
+      analyticsTitle: "સેશન સેન્સર વિશ્લેષણ",
+      exportCsvBtn: "📥 CSV રિપોર્ટ ડાઉનલોડ",
+      printBtn: "🖨️ A4 રિપોર્ટ પ્રિન્ટ કરો",
+      chartTdsTitle: "પોષક તત્વો TDS ગ્રાફ (ppm)",
+      chartPhTitle: "દ્રાવણ pH ગ્રાફ",
+      chartTempTitle: "પાણી અને હવાનું તાપમાન (°C)",
+      chartHumTitle: "હવામાં ભેજનું પ્રમાણ (%)",
+      cropSelectTitle: "પાક મુજબ પ્રીસેટ પસંદ કરો",
+      harvestTitle: "પાક વૃદ્ધિ અને લણણી કાઉન્ટડાઉન",
+      plantDateLbl: "વાવેતરની તારીખ:",
+      tankCalcTitle: "ટાંકી ખાતર મિશ્રણ કેલ્ક્યુલેટર",
+      tankVolLbl: "ટાંકીની ક્ષમતા (લિટર):",
+      targetTdsLbl: "જરૂરી TDS (ppm):",
+      sustainTitle: "પાણી અને વીજળી બચત",
+      waterSavedLbl: "જમીનની ખેતી કરતા પાણીની બચત:",
+      powerEstLbl: "અંદાજિત દૈનિક વીજ વપરાશ:",
+      sustainDesc: "બંધ NFT સિસ્ટમમાં પાણીનો બગાડ અને બાષ્પીભવન અટકે છે.",
+      adminLockedTitle: "🔒 એડમિન પેનલ લોક છે",
+      adminLockedDesc: "સામાન્ય મુલાકાતીઓ ફક્ત આંકડા જોઈ શકશે. કંટ્રોલ અને યુઝર પરમિશન માટે Admin PIN નાખો.",
+      unlockAdminBtn: "🔑 Admin PIN નાખો અથવા નવો બનાવો",
+      adminMasterTitle: "🛡️ એડમિન માસ્ટર કંટ્રોલ",
+      adminMasterDesc: "લોગિન વગર કયા ડિવાઈસ પંપ-ફેન ચલાવી શકે તે અહીંથી નક્કી કરો.",
+      revokeAllBtn: "🚫 બધા યુઝર્સની પરમિશન રદ કરો",
+      lockAdminBtn: "🔒 એડમિન લોક કરો",
+      pinMgrTitle: "Admin PIN મેનેજર (ઉમેરો / બદલો / કાઢો)",
+      addPinBtn: "+ PIN ઉમેરો",
+      visitorsTitle: "જોડાયેલા ડિવાઈસ અને IP પરમિશન",
+      auditTitle: "કંટ્રોલ હિસ્ટ્રી (Audit Log)",
+      clearLogBtn: "લોગ સાફ કરો",
+      optGrowth: "ઉત્તમ વૃદ્ધિ",
+      needsAttn: "ધ્યાન આપવાની જરૂર",
+      critAlert: "તાત્કાલિક ચેતવણી",
+      lockedView: "🔒 લોક (ફક્ત જોવા માટે)",
+      adminUnlocked: "🛡️ એડમિન અનલોક",
+      authByAdmin: "✅ એડમિન દ્વારા મંજૂર",
+      blockedByAdmin: "⛔ એડમિન દ્વારા બ્લોક"
+    }
+  };
+
+  let currentLang = "en";
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  }
+
+  // =========================================================================
+  // 1. THEME ENGINE: AUTO (DEVICE OS), LIGHT (COLORFUL), DARK (CYBER)
+  // =========================================================================
+  let themePreference = localStorage.getItem("hydro_theme_pref") || "auto";
   const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
   function applyTheme() {
@@ -794,7 +946,6 @@
     const labelMap = { auto: "🌓 Theme: Auto", light: "☀️ Theme: Light", dark: "🌙 Theme: Dark" };
     document.getElementById("themeToggleBtn").textContent = labelMap[themePreference];
 
-    // Refresh Chart.js grid/tick colors if charts are initialized
     if (Object.keys(charts).length) {
       const tickColor = resolvedTheme === "dark" ? "#94a3b8" : "#475569";
       const gridColor = resolvedTheme === "dark" ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.08)";
@@ -815,47 +966,57 @@
     localStorage.setItem("hydro_theme_pref", themePreference);
     applyTheme();
   }
-
-  systemDarkQuery.addEventListener("change", () => {
-    if (themePreference === "auto") applyTheme();
-  });
+  systemDarkQuery.addEventListener("change", () => { if (themePreference === "auto") applyTheme(); });
 
   // =========================================================================
-  // 1. FIREBASE CONFIGURATION & GLOBAL STATE
+  // 2. HYBRID DATA ENGINE: AUTO | LIVE ESP32 | DEMO SIMULATION
   // =========================================================================
   const DB_BASE = "https://smart-hydroponic-system-bc777-default-rtdb.asia-southeast1.firebasedatabase.app";
+  let dataMode = localStorage.getItem("hydro_data_mode") || "auto"; // 'auto' | 'live' | 'demo'
+  let simTick = 0;
 
+  function cycleDataMode() {
+    const order = ["auto", "demo", "live"];
+    dataMode = order[(order.indexOf(dataMode) + 1) % order.length];
+    localStorage.setItem("hydro_data_mode", dataMode);
+    const labels = { auto: "📡 Data: Auto", demo: "🧪 Data: Demo", live: "🔴 Data: Live Only" };
+    document.getElementById("dataModeBtn").textContent = labels[dataMode];
+    syncAllData();
+  }
+
+  function generateSimulatedTelemetry() {
+    simTick++;
+    const wave = Math.sin(simTick * 0.35);
+    const wave2 = Math.cos(simTick * 0.25);
+    const pumpRunning = controlState.pumpMode !== "OFF";
+    const fanRunning = controlState.fanMode === "ON" || (controlState.fanMode === "AUTO" && (28.2 + wave * 2.4) >= 30);
+
+    return {
+      tds: Math.round(865 + wave * 28),
+      ph: Number((6.05 + wave2 * 0.14).toFixed(2)),
+      waterTemp: Number((22.4 + wave * 0.8).toFixed(1)),
+      airTemp: Number((28.2 + wave * 2.4).toFixed(1)),
+      humidity: Math.round(62 - wave * 5),
+      waterStatus: "Normal",
+      pump: pumpRunning ? "ON" : "OFF",
+      fan: fanRunning ? "ON" : "OFF",
+      wifi: "Demo-NFT-Sim",
+      _isSim: true
+    };
+  }
+
+  // =========================================================================
+  // 3. CROP PROFILES & GLOBAL STATE
+  // =========================================================================
   const CROP_PROFILES = {
-    Lettuce:       { tdsMin: 800,  tdsMax: 950,  phMin: 5.5, phMax: 6.5, days: 35 },
-    Spinach:       { tdsMin: 900,  tdsMax: 1200, phMin: 5.8, phMax: 6.5, days: 40 },
-    Coriander:     { tdsMin: 600,  tdsMax: 850,  phMin: 5.8, phMax: 6.6, days: 30 },
-    Mint:          { tdsMin: 700,  tdsMax: 1000, phMin: 5.5, phMax: 6.5, days: 45 },
-    Basil:         { tdsMin: 700,  tdsMax: 950,  phMin: 5.5, phMax: 6.5, days: 38 },
-    CherryTomato:  { tdsMin: 1400, tdsMax: 1800, phMin: 5.8, phMax: 6.3, days: 65 }
+    Lettuce:      { tdsMin: 800,  tdsMax: 950,  phMin: 5.5, phMax: 6.5, days: 35, gu: "લેટ્યુસ" },
+    Spinach:      { tdsMin: 900,  tdsMax: 1200, phMin: 5.8, phMax: 6.5, days: 40, gu: "પાલક" },
+    Coriander:    { tdsMin: 600,  tdsMax: 850,  phMin: 5.8, phMax: 6.6, days: 30, gu: "ધાણા" },
+    Mint:         { tdsMin: 700,  tdsMax: 1000, phMin: 5.5, phMax: 6.5, days: 45, gu: "ફુદીનો" },
+    Basil:        { tdsMin: 700,  tdsMax: 950,  phMin: 5.5, phMax: 6.5, days: 38, gu: "તુલસી" },
+    CherryTomato: { tdsMin: 1400, tdsMax: 1800, phMin: 5.8, phMax: 6.3, days: 65, gu: "ચેરી ટામેટાં" }
   };
 
-  const I18N = {
-    en: {
-      appTitle: "Smart Hydroponic Command Center",
-      tabDash: "📊 Live Dashboard",
-      tabCtrl: "🎛️ Controls & Automation",
-      tabGraph: "📈 Real-Time Graphs",
-      tabAgro: "🌿 Crop & Calculators",
-      tabAdmin: "🛡️ Admin & System",
-      healthScore: "Plant Health Score"
-    },
-    gu: {
-      appTitle: "સ્માર્ટ હાઇડ્રોપોનિક કમાન્ડ સેન્ટર",
-      tabDash: "📊 લાઈવ ડેશબોર્ડ",
-      tabCtrl: "🎛️ કંટ્રોલ અને ઓટોમેશન",
-      tabGraph: "📈 લાઈવ ગ્રાફ",
-      tabAgro: "🌿 પાક અને કેલ્ક્યુલેટર",
-      tabAdmin: "🛡️ એડમિન અને સિસ્ટમ",
-      healthScore: "પ્લાન્ટ હેલ્થ સ્કોર"
-    }
-  };
-
-  let currentLang = "en";
   let currentUnit = "ppm";
   let activeCrop = localStorage.getItem("hydro_crop") || "Lettuce";
   let isAdminUnlocked = sessionStorage.getItem("hydro_admin_unlocked") === "true";
@@ -870,7 +1031,7 @@
   let charts = {};
 
   // =========================================================================
-  // 2. DEVICE FINGERPRINT & PUBLIC IP DETECTION (NO LOGIN REQUIRED)
+  // 4. DEVICE FINGERPRINT & PUBLIC IP DETECTION
   // =========================================================================
   function getOrCreateDeviceId() {
     let id = localStorage.getItem("hydro_device_id");
@@ -903,7 +1064,7 @@
       const ipData = await ipRes.json();
       MY_PUBLIC_IP = ipData.ip || "Unknown IP";
     } catch {
-      MY_PUBLIC_IP = "Local/Offline IP";
+      MY_PUBLIC_IP = "Local IP";
     }
     document.getElementById("deviceIdentityBar").textContent =
       `Device: ${MY_DEVICE_NAME} • IP: ${MY_PUBLIC_IP} • ID: ${MY_DEVICE_ID}`;
@@ -924,15 +1085,12 @@
         lastSeen: new Date().toLocaleTimeString(),
         lastSeenTs: Date.now()
       };
-      await fetch(`${DB_BASE}/visitors/${MY_DEVICE_ID}.json`, {
-        method: "PUT",
-        body: JSON.stringify(payload)
-      });
-    } catch (e) { /* ignore network hiccup */ }
+      await fetch(`${DB_BASE}/visitors/${MY_DEVICE_ID}.json`, { method: "PUT", body: JSON.stringify(payload) });
+    } catch {}
   }
 
   // =========================================================================
-  // 3. REAL-TIME FIREBASE SYNC (TELEMETRY, CONTROL, VISITORS, PINS)
+  // 5. REAL-TIME FIREBASE SYNC & TELEMETRY RENDERING
   // =========================================================================
   async function syncAllData() {
     try {
@@ -962,27 +1120,47 @@
       }
 
       if (ctrl) {
-        controlState = {
-          pumpMode: ctrl.pumpMode || "AUTO",
-          fanMode: ctrl.fanMode || "AUTO"
-        };
+        controlState = { pumpMode: ctrl.pumpMode || "AUTO", fanMode: ctrl.fanMode || "AUTO" };
         highlightControlButtons();
       }
 
-      if (tel) {
-        latestTelemetry = tel;
-        renderTelemetry(tel);
+      const hasFreshLiveEsp = tel && tel.tds !== undefined &&
+        (!tel.timestamp || (Date.now() - Number(tel.timestamp) <= 15000));
+
+      if (dataMode === "demo") {
+        latestTelemetry = generateSimulatedTelemetry();
+        renderTelemetry(latestTelemetry);
+      } else if (dataMode === "live") {
+        if (hasFreshLiveEsp) {
+          latestTelemetry = tel;
+          renderTelemetry(tel);
+        } else {
+          setEspBadge("offline", currentLang === "gu" ? "ESP32 ઓફલાઈન" : "ESP32 Offline");
+        }
+      } else {
+        // Hybrid Auto Mode
+        if (hasFreshLiveEsp) {
+          latestTelemetry = tel;
+          renderTelemetry(tel);
+        } else {
+          latestTelemetry = generateSimulatedTelemetry();
+          renderTelemetry(latestTelemetry);
+        }
       }
-    } catch (err) {
-      setEspOnlineState(false, "Firebase Connection Error");
+    } catch {
+      if (dataMode !== "live") {
+        latestTelemetry = generateSimulatedTelemetry();
+        renderTelemetry(latestTelemetry);
+      } else {
+        setEspBadge("offline", "Firebase Error");
+      }
     }
   }
 
-  function setEspOnlineState(online, text) {
+  function setEspBadge(mode, text) {
     const badge = document.getElementById("espStatusBadge");
-    const label = document.getElementById("espStatusText");
-    badge.className = online ? "status-pill" : "status-pill offline";
-    label.textContent = text;
+    badge.className = mode === "live" ? "status-pill" : mode === "sim" ? "status-pill sim" : "status-pill offline";
+    document.getElementById("espStatusText").textContent = text;
   }
 
   function bumpValue(elId, newText) {
@@ -995,11 +1173,10 @@
   }
 
   function renderTelemetry(d) {
-    const now = Date.now();
-    if (d.timestamp && (now - Number(d.timestamp) > 15000)) {
-      setEspOnlineState(false, `ESP32 Offline (${Math.round((now - d.timestamp)/1000)}s ago)`);
+    if (d._isSim) {
+      setEspBadge("sim", currentLang === "gu" ? "ડેમો સિમ્યુલેશન (Auto)" : "Demo Simulation (Auto)");
     } else {
-      setEspOnlineState(true, `Live Connected${d.wifi ? " • " + d.wifi : ""}`);
+      setEspBadge("live", `${currentLang === "gu" ? "લાઈવ ESP32" : "Live ESP32"}${d.wifi ? " • " + d.wifi : ""}`);
     }
 
     const crop = CROP_PROFILES[activeCrop];
@@ -1009,50 +1186,53 @@
     const aTemp = Number(d.airTemp);
     const hum = Number(d.humidity);
     const isLowWater = String(d.waterStatus || "").toLowerCase().includes("low");
+    const targetPrefix = currentLang === "gu" ? "લક્ષ્ય:" : "Target:";
 
     if (!isNaN(tdsNum)) {
       if (currentUnit === "ppm") {
-        document.getElementById("tdsCardTitle").textContent = "Nutrient TDS";
+        document.getElementById("tdsCardTitle").textContent = t("cardTds");
         bumpValue("valTds", Math.round(tdsNum));
         document.getElementById("unitTds").textContent = "ppm";
-        document.getElementById("subTds").textContent = `Target: ${crop.tdsMin} – ${crop.tdsMax} ppm`;
+        document.getElementById("subTds").textContent = `${targetPrefix} ${crop.tdsMin} – ${crop.tdsMax} ppm`;
       } else {
-        document.getElementById("tdsCardTitle").textContent = "Nutrient EC";
+        document.getElementById("tdsCardTitle").textContent = t("cardEc");
         bumpValue("valTds", (tdsNum / 500).toFixed(2));
         document.getElementById("unitTds").textContent = "mS/cm";
-        document.getElementById("subTds").textContent = `Target: ${(crop.tdsMin/500).toFixed(2)} – ${(crop.tdsMax/500).toFixed(2)} mS/cm`;
+        document.getElementById("subTds").textContent = `${targetPrefix} ${(crop.tdsMin/500).toFixed(2)} – ${(crop.tdsMax/500).toFixed(2)} mS/cm`;
       }
       document.getElementById("subTds").className =
         (tdsNum < crop.tdsMin || tdsNum > crop.tdsMax) ? "card-sub warn" : "card-sub";
     }
 
     bumpValue("valPh", !isNaN(phNum) ? phNum.toFixed(2) : "--");
-    document.getElementById("subPh").textContent = `Target: ${crop.phMin} – ${crop.phMax} pH`;
+    document.getElementById("subPh").textContent = `${targetPrefix} ${crop.phMin} – ${crop.phMax} pH`;
     document.getElementById("subPh").className =
       (!isNaN(phNum) && (phNum < crop.phMin || phNum > crop.phMax)) ? "card-sub warn" : "card-sub";
 
     bumpValue("valWaterTemp", !isNaN(wTemp) ? wTemp.toFixed(1) : "--");
+    document.getElementById("subWaterTemp").textContent = `${currentLang === "gu" ? "યોગ્ય:" : "Optimal:"} 18 – 25 °C`;
     document.getElementById("subWaterTemp").className = wTemp > 26 ? "card-sub warn" : "card-sub";
 
     bumpValue("valAirTemp", !isNaN(aTemp) ? aTemp.toFixed(1) : "--");
     bumpValue("valHumidity", !isNaN(hum) ? Math.round(hum) : "--");
 
     const wEl = document.getElementById("valWaterStatus");
-    wEl.textContent = d.waterStatus || "--";
+    wEl.textContent = isLowWater
+      ? (currentLang === "gu" ? "પાણી ઓછું!" : "Low Water!")
+      : (currentLang === "gu" ? "સામાન્ય (Normal)" : (d.waterStatus || "Normal"));
     wEl.style.color = isLowWater ? "var(--danger)" : "var(--accent)";
     document.getElementById("subWaterStatus").className = isLowWater ? "card-sub danger" : "card-sub";
 
     document.getElementById("dryRunWarning").style.display = isLowWater ? "block" : "none";
 
-    // Relay live confirmation + Glowing Boxes + SVG Schematic animations
     const pumpOn = d.pump === "ON";
     const fanOn = d.fan === "ON";
-    document.getElementById("pumpLiveBadge").textContent = `Confirmed: ${d.pump || "--"}`;
-    document.getElementById("fanLiveBadge").textContent = `Confirmed: ${d.fan || "--"}`;
+    const stateLbl = currentLang === "gu" ? "સ્થિતિ:" : "State:";
+    document.getElementById("pumpLiveBadge").textContent = `${stateLbl} ${d.pump || "--"}`;
+    document.getElementById("fanLiveBadge").textContent = `${stateLbl} ${d.fan || "--"}`;
 
     document.getElementById("pumpActuatorBox").className = pumpOn ? "actuator-box active-glow" : "actuator-box";
     document.getElementById("fanActuatorBox").className = fanOn ? "actuator-box active-glow" : "actuator-box";
-
     document.getElementById("pumpSpin").className = pumpOn ? "spin-icon spinning" : "spin-icon";
     document.getElementById("fanSpin").className = fanOn ? "spin-icon spinning" : "spin-icon";
 
@@ -1060,27 +1240,17 @@
     document.getElementById("svgDrainPipe").setAttribute("class", pumpOn ? "flow-line flow-active" : "flow-line");
     document.getElementById("svgFanLabel").textContent = fanOn ? "🌀 Fan: RUNNING" : "🌀 Fan: IDLE";
     document.getElementById("svgTankLabel").textContent =
-      `Reservoir • TDS: ${d.tds ?? "--"} ppm | pH: ${d.ph ?? "--"} | ${d.waterStatus ?? "--"}`;
+      `Reservoir • TDS: ${d.tds ?? "--"} ppm | pH: ${d.ph ?? "--"} | ${d.waterStatus ?? "Normal"}`;
 
     if (!isNaN(aTemp) && !isNaN(hum)) {
       const svp = 0.61078 * Math.exp((17.27 * aTemp) / (aTemp + 237.3));
       const vpd = (svp * (1 - hum / 100)).toFixed(2);
-      const o2Risk = wTemp > 26 ? "Low O₂ Risk" : "O₂ Optimal";
+      const o2Risk = wTemp > 26
+        ? (currentLang === "gu" ? "ઓછો O₂" : "Low O₂")
+        : (currentLang === "gu" ? "O₂ ઉત્તમ" : "O₂ Good");
       document.getElementById("vpdSummary").textContent = `VPD: ${vpd} kPa • ${o2Risk}`;
     }
     document.getElementById("hotspotSummary").textContent = `Wi-Fi: ${d.wifi || "Active"}`;
-
-    const diagBox = document.getElementById("sensorDiagBox");
-    if (wTemp <= -50 || isNaN(wTemp)) {
-      diagBox.style.color = "var(--danger)";
-      diagBox.textContent = "⚠️ Probe Fault: DS18B20 Water Temp disconnected — check GPIO 4 wiring.";
-    } else if (isNaN(aTemp) || isNaN(hum)) {
-      diagBox.style.color = "var(--danger)";
-      diagBox.textContent = "⚠️ Probe Fault: DHT11 sensor unreadable — check GPIO 23 wiring.";
-    } else {
-      diagBox.style.color = "var(--accent)";
-      diagBox.textContent = "✅ Sensor Wire Self-Check: All 5 probes reporting valid signals.";
-    }
 
     computeHealthAndAdvisor(tdsNum, phNum, wTemp, isLowWater, crop);
     recordSessionPoint(tdsNum, phNum, wTemp, aTemp, hum);
@@ -1091,22 +1261,39 @@
     let score = 100;
     let advice = [];
     let level = "ok";
+    const cropLabel = currentLang === "gu" ? crop.gu : activeCrop;
 
     if (isLowWater) {
       score -= 40; level = "danger";
-      advice.push("🚨 Reservoir water is LOW — refill tank immediately (Pump Dry-Run Locked).");
+      advice.push(currentLang === "gu"
+        ? "🚨 ટાંકીમાં પાણી ઓછું છે — તરત પાણી ભરો (પંપ સુરક્ષા લોક ચાલુ)."
+        : "🚨 Reservoir water is LOW — refill tank immediately (Pump Dry-Run Locked).");
     }
     if (!isNaN(ph)) {
-      if (ph < crop.phMin) { score -= 15; if (level === "ok") level = "warn"; advice.push(`⚠️ pH is low (${ph.toFixed(2)}) — add pH Up solution.`); }
-      else if (ph > crop.phMax) { score -= 15; if (level === "ok") level = "warn"; advice.push(`⚠️ pH is high (${ph.toFixed(2)}) — add pH Down solution.`); }
+      if (ph < crop.phMin) {
+        score -= 15; if (level === "ok") level = "warn";
+        advice.push(currentLang === "gu"
+          ? `⚠️ pH ઓછું છે (${ph.toFixed(2)}) — pH Up દ્રાવણ ઉમેરો.`
+          : `⚠️ pH is low (${ph.toFixed(2)}) — add pH Up solution.`);
+      } else if (ph > crop.phMax) {
+        score -= 15; if (level === "ok") level = "warn";
+        advice.push(currentLang === "gu"
+          ? `⚠️ pH વધારે છે (${ph.toFixed(2)}) — pH Down દ્રાવણ ઉમેરો.`
+          : `⚠️ pH is high (${ph.toFixed(2)}) — add pH Down solution.`);
+      }
     }
     if (!isNaN(tds)) {
-      if (tds < crop.tdsMin) { score -= 15; if (level === "ok") level = "warn"; advice.push(`⚠️ TDS is low (${Math.round(tds)} ppm) — top up NPK A+B nutrients.`); }
-      else if (tds > crop.tdsMax) { score -= 12; if (level === "ok") level = "warn"; advice.push(`⚠️ TDS is high (${Math.round(tds)} ppm) — dilute with fresh RO water.`); }
-    }
-    if (!isNaN(wTemp) && wTemp > 26.5) {
-      score -= 10; if (level === "ok") level = "warn";
-      advice.push(`🌡️ Water temp is warm (${wTemp.toFixed(1)}°C) — check cooling airflow.`);
+      if (tds < crop.tdsMin) {
+        score -= 15; if (level === "ok") level = "warn";
+        advice.push(currentLang === "gu"
+          ? `⚠️ TDS ઓછું છે (${Math.round(tds)} ppm) — NPK A+B ખાતર ઉમેરો.`
+          : `⚠️ TDS is low (${Math.round(tds)} ppm) — top up NPK A+B nutrients.`);
+      } else if (tds > crop.tdsMax) {
+        score -= 12; if (level === "ok") level = "warn";
+        advice.push(currentLang === "gu"
+          ? `⚠️ TDS વધારે છે (${Math.round(tds)} ppm) — થોડું તાજું પાણી ઉમેરો.`
+          : `⚠️ TDS is high (${Math.round(tds)} ppm) — dilute with fresh RO water.`);
+      }
     }
 
     score = Math.max(10, score);
@@ -1115,24 +1302,28 @@
     gauge.setAttribute("data-label", score + "%");
 
     const statusLabel = document.getElementById("healthStatusLabel");
-    statusLabel.textContent = score >= 85 ? "Optimal Growth" : score >= 65 ? "Needs Attention" : "Critical Alert";
+    statusLabel.textContent = score >= 85 ? t("optGrowth") : score >= 65 ? t("needsAttn") : t("critAlert");
     statusLabel.style.color = score >= 85 ? "var(--accent)" : score >= 65 ? "var(--amber)" : "var(--danger)";
 
     const banner = document.getElementById("advisorBanner");
     banner.className = "advisor-banner" + (level === "danger" ? " danger" : level === "warn" ? " warn" : "");
-    document.getElementById("advisorText").textContent =
-      advice.length ? advice[0] : `✅ All parameters optimal for ${activeCrop} (${crop.tdsMin}–${crop.tdsMax} ppm, ${crop.phMin}–${crop.phMax} pH).`;
+    document.getElementById("advisorText").textContent = advice.length
+      ? advice[0]
+      : (currentLang === "gu"
+          ? `✅ ${cropLabel} માટે બધા માપ એકદમ યોગ્ય છે (${crop.tdsMin}–${crop.tdsMax} ppm, ${crop.phMin}–${crop.phMax} pH).`
+          : `✅ All parameters optimal for ${cropLabel} (${crop.tdsMin}–${crop.tdsMax} ppm, ${crop.phMin}–${crop.phMax} pH).`);
   }
 
   // =========================================================================
-  // 4. HARDWARE COMMANDS & AUDIT LOGGING
+  // 6. HARDWARE COMMANDS & AUDIT LOGGING
   // =========================================================================
   async function sendDeviceCommand(key, val) {
     if (!deviceHasControlPerm) { openAdminModal(); return; }
     controlState[key] = val;
     highlightControlButtons();
     await fetch(`${DB_BASE}/control/${key}.json`, { method: "PUT", body: JSON.stringify(val) });
-    await logAuditAction(`${key} set to ${val}`);
+    await logAuditAction(`${key} -> ${val}`);
+    if (latestTelemetry._isSim) syncAllData();
   }
 
   async function emergencyAllOff() {
@@ -1143,15 +1334,14 @@
       method: "PATCH",
       body: JSON.stringify({ pumpMode: "OFF", fanMode: "OFF" })
     });
-    await logAuditAction("🛑 EMERGENCY ALL-OFF triggered");
+    await logAuditAction("🛑 EMERGENCY ALL-OFF");
+    if (latestTelemetry._isSim) syncAllData();
   }
 
   function highlightControlButtons() {
     ["AUTO", "ON", "OFF"].forEach(m => {
-      const pBtn = document.getElementById("btnPump" + m);
-      const fBtn = document.getElementById("btnFan" + m);
-      pBtn.className = "seg-btn ctrl-input" + (controlState.pumpMode === m ? ` active-${m.toLowerCase()}` : "");
-      fBtn.className = "seg-btn ctrl-input" + (controlState.fanMode === m ? ` active-${m.toLowerCase()}` : "");
+      document.getElementById("btnPump" + m).className = "seg-btn ctrl-input" + (controlState.pumpMode === m ? ` active-${m.toLowerCase()}` : "");
+      document.getElementById("btnFan" + m).className = "seg-btn ctrl-input" + (controlState.fanMode === m ? ` active-${m.toLowerCase()}` : "");
     });
   }
 
@@ -1163,8 +1353,8 @@
       pumpSchedule: document.getElementById("setPumpSchedule").value
     };
     await fetch(`${DB_BASE}/settings.json`, { method: "PATCH", body: JSON.stringify(payload) });
-    await logAuditAction(`Updated Day/Night Automation (${payload.dayFanTemp}°C / ${payload.nightFanTemp}°C)`);
-    alert("Automation thresholds saved to Firebase!");
+    await logAuditAction(`Automation (${payload.dayFanTemp}°C / ${payload.nightFanTemp}°C)`);
+    alert(currentLang === "gu" ? "સેટિંગ્સ સેવ થઈ ગયા!" : "Automation thresholds saved!");
   }
 
   async function saveCalibrationSettings() {
@@ -1174,48 +1364,48 @@
       tdsFactor: Number(document.getElementById("setTdsFactor").value)
     };
     await fetch(`${DB_BASE}/settings.json`, { method: "PATCH", body: JSON.stringify(payload) });
-    await logAuditAction(`Updated Probe Calibration (pH offset: ${payload.phOffset}, TDS factor: ${payload.tdsFactor})`);
-    alert("Calibration offsets applied!");
+    await logAuditAction(`Calibration (pH: ${payload.phOffset}, TDS: ${payload.tdsFactor})`);
+    alert(currentLang === "gu" ? "કેલિબ્રેશન લાગુ થઈ ગયું!" : "Calibration offsets applied!");
   }
 
   async function logAuditAction(actionText) {
-    const entry = {
-      time: new Date().toLocaleTimeString(),
-      deviceName: MY_DEVICE_NAME,
-      ip: MY_PUBLIC_IP,
-      action: actionText
-    };
-    await fetch(`${DB_BASE}/audit_log.json`, { method: "POST", body: JSON.stringify(entry) });
+    await fetch(`${DB_BASE}/audit_log.json`, {
+      method: "POST",
+      body: JSON.stringify({
+        time: new Date().toLocaleTimeString(),
+        deviceName: MY_DEVICE_NAME,
+        ip: MY_PUBLIC_IP,
+        action: actionText
+      })
+    });
   }
 
   // =========================================================================
-  // 5. PASSWORDLESS ADMIN CONSOLE + SELF-SERVICE PIN CRUD
+  // 7. PASSWORDLESS ADMIN CONSOLE + SELF-SERVICE PIN CRUD
   // =========================================================================
   function updatePermissionUI() {
     const lockBtn = document.getElementById("adminLockBtn");
     const permTag = document.getElementById("permStatusTag");
-    const inputs = document.querySelectorAll(".ctrl-input");
-
-    inputs.forEach(el => el.disabled = !deviceHasControlPerm);
+    document.querySelectorAll(".ctrl-input").forEach(el => el.disabled = !deviceHasControlPerm);
 
     if (isAdminUnlocked) {
-      lockBtn.textContent = "🛡️ Admin Active";
+      lockBtn.textContent = currentLang === "gu" ? "🛡️ એડમિન ચાલુ" : "🛡️ Admin Active";
       lockBtn.className = "chip-btn admin-active";
-      permTag.textContent = "🛡️ Admin Unlocked";
+      permTag.textContent = t("adminUnlocked");
       permTag.style.color = "var(--purple)";
       document.getElementById("adminLockedNotice").style.display = "none";
       document.getElementById("adminUnlockedArea").style.display = "block";
     } else if (deviceHasControlPerm) {
-      lockBtn.textContent = "✅ Control Allowed";
+      lockBtn.textContent = currentLang === "gu" ? "✅ મંજૂર" : "✅ Allowed";
       lockBtn.className = "chip-btn";
-      permTag.textContent = "✅ Authorized by Admin";
+      permTag.textContent = t("authByAdmin");
       permTag.style.color = "var(--accent)";
       document.getElementById("adminLockedNotice").style.display = "block";
       document.getElementById("adminUnlockedArea").style.display = "none";
     } else {
-      lockBtn.textContent = deviceIsBanned ? "⛔ IP Blocked" : "🔒 View-Only";
+      lockBtn.textContent = deviceIsBanned ? "⛔ Blocked" : (currentLang === "gu" ? "🔒 View-Only" : "🔒 View-Only");
       lockBtn.className = "chip-btn";
-      permTag.textContent = deviceIsBanned ? "⛔ Blocked by Admin" : "🔒 Locked (View-Only)";
+      permTag.textContent = deviceIsBanned ? t("blockedByAdmin") : t("lockedView");
       permTag.style.color = "var(--amber)";
       document.getElementById("adminLockedNotice").style.display = "block";
       document.getElementById("adminUnlockedArea").style.display = "none";
@@ -1228,17 +1418,19 @@
     document.getElementById("pinEntryInput").value = "";
 
     if (!hasExistingPins) {
-      document.getElementById("pinModalTitle").textContent = "🆕 Create Master Admin PIN";
-      document.getElementById("pinModalDesc").textContent =
-        "No Admin PIN exists yet. Set your own 4–6 digit Master PIN to protect Pump & Fan controls.";
+      document.getElementById("pinModalTitle").textContent = currentLang === "gu" ? "🆕 નવો Master Admin PIN બનાવો" : "🆕 Create Master Admin PIN";
+      document.getElementById("pinModalDesc").textContent = currentLang === "gu"
+        ? "હજુ સુધી કોઈ PIN નથી. પંપ અને ફેન સુરક્ષિત રાખવા તમારો ૪–૬ અંકનો Master PIN સેટ કરો."
+        : "No Admin PIN exists yet. Set your own 4–6 digit Master PIN to protect Pump & Fan controls.";
       document.getElementById("firstPinLabelWrap").style.display = "block";
-      document.getElementById("pinSubmitBtn").textContent = "Create & Unlock";
+      document.getElementById("pinSubmitBtn").textContent = currentLang === "gu" ? "PIN બનાવો અને ખોલો" : "Create & Unlock";
     } else {
-      document.getElementById("pinModalTitle").textContent = "🔑 Admin PIN Verification";
-      document.getElementById("pinModalDesc").textContent =
-        "Enter an Admin PIN to unlock controls and manage device permissions.";
+      document.getElementById("pinModalTitle").textContent = currentLang === "gu" ? "🔑 Admin PIN નાખો" : "🔑 Admin PIN Verification";
+      document.getElementById("pinModalDesc").textContent = currentLang === "gu"
+        ? "કંટ્રોલ અનલોક કરવા તમારો Admin PIN દાખલ કરો."
+        : "Enter an Admin PIN to unlock controls and manage device permissions.";
       document.getElementById("firstPinLabelWrap").style.display = "none";
-      document.getElementById("pinSubmitBtn").textContent = "Unlock";
+      document.getElementById("pinSubmitBtn").textContent = currentLang === "gu" ? "અનલોક કરો" : "Unlock";
     }
     document.getElementById("adminPinModal").classList.add("open");
   }
@@ -1251,7 +1443,6 @@
       errEl.style.display = "block";
       return;
     }
-
     const keys = Object.keys(adminPinsMap);
     if (keys.length === 0) {
       const label = document.getElementById("firstPinLabelInput").value.trim() || "Master Admin";
@@ -1266,15 +1457,13 @@
       await syncAllData();
       return;
     }
-
-    const matched = keys.some(k => String(adminPinsMap[k].code) === entered);
-    if (matched) {
+    if (keys.some(k => String(adminPinsMap[k].code) === entered)) {
       isAdminUnlocked = true;
       sessionStorage.setItem("hydro_admin_unlocked", "true");
       closeModal("adminPinModal");
       await syncAllData();
     } else {
-      errEl.textContent = "Incorrect Admin PIN.";
+      errEl.textContent = currentLang === "gu" ? "ખોટો Admin PIN!" : "Incorrect Admin PIN.";
       errEl.style.display = "block";
     }
   }
@@ -1302,20 +1491,14 @@
   async function editPinPrompt(pinId) {
     const item = adminPinsMap[pinId];
     if (!item) return;
-    const newCode = prompt(`Enter new PIN for "${item.label}":`, item.code);
+    const newCode = prompt(`New PIN for "${item.label}":`, item.code);
     if (!newCode || newCode.trim().length < 4) return;
-    await fetch(`${DB_BASE}/admin_config/pins/${pinId}/code.json`, {
-      method: "PUT",
-      body: JSON.stringify(newCode.trim())
-    });
+    await fetch(`${DB_BASE}/admin_config/pins/${pinId}/code.json`, { method: "PUT", body: JSON.stringify(newCode.trim()) });
     await syncAllData();
   }
 
   async function deletePin(pinId) {
-    if (Object.keys(adminPinsMap).length <= 1) {
-      alert("Cannot delete the last remaining Master PIN.");
-      return;
-    }
+    if (Object.keys(adminPinsMap).length <= 1) { alert("Cannot delete the last Master PIN."); return; }
     await fetch(`${DB_BASE}/admin_config/pins/${pinId}.json`, { method: "DELETE" });
     await syncAllData();
   }
@@ -1325,13 +1508,9 @@
     tbody.innerHTML = "";
     Object.values(adminPinsMap).forEach(p => {
       const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${p.label}</strong></td>
-        <td><code>••••</code></td>
-        <td>
-          <button class="chip-btn" onclick="editPinPrompt('${p.id}')">Edit</button>
-          <button class="btn-danger" onclick="deletePin('${p.id}')">Delete</button>
-        </td>`;
+      tr.innerHTML = `<td><strong>${p.label}</strong></td><td><code>••••</code></td>
+        <td><button class="chip-btn" onclick="editPinPrompt('${p.id}')">Edit</button>
+        <button class="btn-danger" onclick="deletePin('${p.id}')">Delete</button></td>`;
       tbody.appendChild(tr);
     });
   }
@@ -1342,24 +1521,19 @@
   }
 
   async function toggleVisitorBan(devId, banState) {
-    await fetch(`${DB_BASE}/visitors/${devId}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ banned: banState, allowed: false })
-    });
+    await fetch(`${DB_BASE}/visitors/${devId}.json`, { method: "PATCH", body: JSON.stringify({ banned: banState, allowed: false }) });
     await syncAllData();
   }
 
   async function revokeAllPermissions() {
     const updates = {};
-    Object.keys(visitorsMap).forEach(devId => {
-      if (devId !== MY_DEVICE_ID) updates[`${devId}/allowed`] = false;
-    });
+    Object.keys(visitorsMap).forEach(devId => { if (devId !== MY_DEVICE_ID) updates[`${devId}/allowed`] = false; });
     if (Object.keys(updates).length > 0) {
       await fetch(`${DB_BASE}/visitors.json`, { method: "PATCH", body: JSON.stringify(updates) });
     }
-    await logAuditAction("🚫 Revoked ALL non-admin user permissions");
+    await logAuditAction("🚫 Revoked ALL non-admin permissions");
     await syncAllData();
-    alert("All other user permissions have been revoked immediately.");
+    alert(currentLang === "gu" ? "બધા યુઝર્સની પરમિશન રદ થઈ ગઈ!" : "All user permissions revoked!");
   }
 
   function renderVisitorsTable() {
@@ -1368,18 +1542,10 @@
     Object.values(visitorsMap).forEach(v => {
       const isMe = v.deviceId === MY_DEVICE_ID;
       const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${v.deviceName}</strong> ${isMe ? "(You)" : ""}<br><span style="color:var(--muted); font-size:0.74rem;">${v.ip}</span></td>
+      tr.innerHTML = `<td><strong>${v.deviceName}</strong> ${isMe ? "(You)" : ""}<br><span style="color:var(--muted); font-size:0.74rem;">${v.ip}</span></td>
         <td>${v.lastSeen || "--"}</td>
-        <td>
-          <button class="chip-btn" style="${v.allowed ? 'border-color:var(--accent); color:var(--accent);' : ''}"
-            onclick="toggleVisitorPerm('${v.deviceId}', ${!v.allowed})">
-            ${v.allowed ? "✅ Allowed" : "🔒 Locked"}
-          </button>
-        </td>
-        <td>
-          ${isMe ? "--" : `<button class="btn-danger" onclick="toggleVisitorBan('${v.deviceId}', ${!v.banned})">${v.banned ? "Unban" : "Ban IP"}</button>`}
-        </td>`;
+        <td><button class="chip-btn" style="${v.allowed ? 'border-color:var(--accent); color:var(--accent);' : ''}" onclick="toggleVisitorPerm('${v.deviceId}', ${!v.allowed})">${v.allowed ? "✅ Allowed" : "🔒 Locked"}</button></td>
+        <td>${isMe ? "--" : `<button class="btn-danger" onclick="toggleVisitorBan('${v.deviceId}', ${!v.banned})">${v.banned ? "Unban" : "Ban IP"}</button>`}</td>`;
       tbody.appendChild(tr);
     });
   }
@@ -1387,8 +1553,7 @@
   function renderAuditTable(auditData) {
     const tbody = document.getElementById("auditLogTableBody");
     tbody.innerHTML = "";
-    const rows = Object.values(auditData).reverse().slice(0, 20);
-    rows.forEach(r => {
+    Object.values(auditData).reverse().slice(0, 20).forEach(r => {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${r.time}</td><td>${r.deviceName}</td><td>${r.ip}</td><td>${r.action}</td>`;
       tbody.appendChild(tr);
@@ -1401,45 +1566,21 @@
   }
 
   // =========================================================================
-  // 6. REAL-TIME CHARTS, PREDICTIVE DRIFT & CSV EXPORT
+  // 8. CHARTS, AGRONOMY, WEATHER & UPGRADED VOICE ASSISTANT
   // =========================================================================
   function initCharts() {
     const baseOpts = {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       plugins: { legend: { labels: { color: "#94a3b8", font: { size: 11 } } } },
       scales: {
         x: { ticks: { color: "#94a3b8", maxTicksLimit: 6 }, grid: { color: "rgba(148,163,184,0.10)" } },
         y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.10)" } }
       }
     };
-
-    charts.tds = new Chart(document.getElementById("chartTds"), {
-      type: "line",
-      data: { labels: [], datasets: [{ label: "TDS (ppm)", data: [], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.18)", fill: true, tension: 0.35 }] },
-      options: baseOpts
-    });
-    charts.ph = new Chart(document.getElementById("chartPh"), {
-      type: "line",
-      data: { labels: [], datasets: [{ label: "Solution pH", data: [], borderColor: "#a855f7", backgroundColor: "rgba(168,85,247,0.18)", fill: true, tension: 0.35 }] },
-      options: baseOpts
-    });
-    charts.temp = new Chart(document.getElementById("chartTemp"), {
-      type: "line",
-      data: {
-        labels: [],
-        datasets: [
-          { label: "Water Temp (°C)", data: [], borderColor: "#0ea5e9", tension: 0.35 },
-          { label: "Air Temp (°C)", data: [], borderColor: "#f59e0b", tension: 0.35 }
-        ]
-      },
-      options: baseOpts
-    });
-    charts.hum = new Chart(document.getElementById("chartHum"), {
-      type: "line",
-      data: { labels: [], datasets: [{ label: "Humidity (%)", data: [], borderColor: "#06b6d4", backgroundColor: "rgba(6,182,212,0.18)", fill: true, tension: 0.35 }] },
-      options: baseOpts
-    });
+    charts.tds = new Chart(document.getElementById("chartTds"), { type: "line", data: { labels: [], datasets: [{ label: "TDS (ppm)", data: [], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.18)", fill: true, tension: 0.35 }] }, options: baseOpts });
+    charts.ph = new Chart(document.getElementById("chartPh"), { type: "line", data: { labels: [], datasets: [{ label: "pH", data: [], borderColor: "#a855f7", backgroundColor: "rgba(168,85,247,0.18)", fill: true, tension: 0.35 }] }, options: baseOpts });
+    charts.temp = new Chart(document.getElementById("chartTemp"), { type: "line", data: { labels: [], datasets: [{ label: "Water °C", data: [], borderColor: "#0ea5e9", tension: 0.35 }, { label: "Air °C", data: [], borderColor: "#f59e0b", tension: 0.35 }] }, options: baseOpts });
+    charts.hum = new Chart(document.getElementById("chartHum"), { type: "line", data: { labels: [], datasets: [{ label: "Humidity %", data: [], borderColor: "#06b6d4", backgroundColor: "rgba(6,182,212,0.18)", fill: true, tension: 0.35 }] }, options: baseOpts });
   }
 
   function recordSessionPoint(tds, ph, wTemp, aTemp, hum) {
@@ -1449,22 +1590,10 @@
     if (sessionHistory.length > 40) sessionHistory.shift();
 
     const labels = sessionHistory.map(p => p.time);
-    charts.tds.data.labels = labels;
-    charts.tds.data.datasets[0].data = sessionHistory.map(p => p.tds);
-    charts.tds.update("none");
-
-    charts.ph.data.labels = labels;
-    charts.ph.data.datasets[0].data = sessionHistory.map(p => p.ph);
-    charts.ph.update("none");
-
-    charts.temp.data.labels = labels;
-    charts.temp.data.datasets[0].data = sessionHistory.map(p => p.wTemp);
-    charts.temp.data.datasets[1].data = sessionHistory.map(p => p.aTemp);
-    charts.temp.update("none");
-
-    charts.hum.data.labels = labels;
-    charts.hum.data.datasets[0].data = sessionHistory.map(p => p.hum);
-    charts.hum.update("none");
+    charts.tds.data.labels = labels; charts.tds.data.datasets[0].data = sessionHistory.map(p => p.tds); charts.tds.update("none");
+    charts.ph.data.labels = labels; charts.ph.data.datasets[0].data = sessionHistory.map(p => p.ph); charts.ph.update("none");
+    charts.temp.data.labels = labels; charts.temp.data.datasets[0].data = sessionHistory.map(p => p.wTemp); charts.temp.data.datasets[1].data = sessionHistory.map(p => p.aTemp); charts.temp.update("none");
+    charts.hum.data.labels = labels; charts.hum.data.datasets[0].data = sessionHistory.map(p => p.hum); charts.hum.update("none");
 
     const validTds = sessionHistory.map(p => p.tds).filter(n => !isNaN(n));
     const validPh = sessionHistory.map(p => p.ph).filter(n => !isNaN(n));
@@ -1474,44 +1603,29 @@
       document.getElementById("sessionStatsRow").textContent =
         `TDS: Min ${Math.min(...validTds)} / Avg ${avgTds} / Max ${Math.max(...validTds)} ppm  •  pH: Min ${Math.min(...validPh).toFixed(2)} / Avg ${avgPh} / Max ${Math.max(...validPh).toFixed(2)}`;
     }
-
-    if (sessionHistory.length >= 6) {
-      const first = sessionHistory[0];
-      const last = sessionHistory[sessionHistory.length - 1];
-      const tempDelta = (last.wTemp - first.wTemp).toFixed(1);
-      document.getElementById("driftText").textContent =
-        Math.abs(tempDelta) >= 0.8 ? `Trend: Water Temp ${tempDelta > 0 ? "+" : ""}${tempDelta}°C shift` : "Trend: Stable";
-    }
   }
 
   function exportCsvReport() {
-    if (!sessionHistory.length) { alert("No telemetry points recorded yet."); return; }
+    if (!sessionHistory.length) return;
     let csv = "Time,TDS_ppm,pH,WaterTemp_C,AirTemp_C,Humidity_Pct\n";
-    sessionHistory.forEach(r => {
-      csv += `${r.time},${r.tds},${r.ph},${r.wTemp},${r.aTemp},${r.hum}\n`;
-    });
-    const blob = new Blob([csv], { type: "text/csv" });
+    sessionHistory.forEach(r => csv += `${r.time},${r.tds},${r.ph},${r.wTemp},${r.aTemp},${r.hum}\n`);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `hydroponic_report_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   }
 
-  // =========================================================================
-  // 7. AGRONOMY PRESETS, CALCULATORS, WEATHER, VOICE & QR
-  // =========================================================================
   function initCropPresets() {
     const wrap = document.getElementById("cropPresetButtons");
     wrap.innerHTML = "";
     Object.keys(CROP_PROFILES).forEach(name => {
       const btn = document.createElement("button");
       btn.className = "chip-btn";
-      btn.textContent = name;
+      btn.textContent = currentLang === "gu" ? CROP_PROFILES[name].gu : name;
       if (name === activeCrop) btn.style.borderColor = "var(--accent)";
       btn.onclick = () => {
         activeCrop = name;
         localStorage.setItem("hydro_crop", name);
-        document.getElementById("activeCropBadge").textContent = name;
         const c = CROP_PROFILES[name];
         document.getElementById("cropTargetSummary").textContent = `${c.tdsMin}–${c.tdsMax} ppm • ${c.phMin}–${c.phMax} pH`;
         document.getElementById("calcTargetTds").value = Math.round((c.tdsMin + c.tdsMax) / 2);
@@ -1521,7 +1635,7 @@
       };
       wrap.appendChild(btn);
     });
-    document.getElementById("activeCropBadge").textContent = activeCrop;
+    document.getElementById("activeCropBadge").textContent = currentLang === "gu" ? CROP_PROFILES[activeCrop].gu : activeCrop;
   }
 
   function updateHarvestTracker() {
@@ -1530,17 +1644,11 @@
       const d = new Date(); d.setDate(d.getDate() - 12);
       dateInput.value = d.toISOString().slice(0, 10);
     }
-    const planted = new Date(dateInput.value);
-    const daysElapsed = Math.max(1, Math.floor((Date.now() - planted.getTime()) / 86400000));
+    const daysElapsed = Math.max(1, Math.floor((Date.now() - new Date(dateInput.value).getTime()) / 86400000));
     const totalDays = CROP_PROFILES[activeCrop].days;
     const pct = Math.min(100, Math.round((daysElapsed / totalDays) * 100));
-
-    document.getElementById("harvestDaysBadge").textContent = `Day ${daysElapsed} / ${totalDays}`;
+    document.getElementById("harvestDaysBadge").textContent = `${currentLang === "gu" ? "દિવસ" : "Day"} ${daysElapsed} / ${totalDays}`;
     document.getElementById("harvestProgressBar").style.width = pct + "%";
-    document.getElementById("harvestStageAdvice").textContent =
-      pct < 30 ? "Stage: Seedling Establishment — keep gentle EC & steady pH." :
-      pct < 80 ? "Stage: Peak Vegetative Growth — maintain full target nutrients." :
-      "Stage: Harvest Ready — flush with clean balanced water if desired.";
   }
 
   function calculateNutrientMix() {
@@ -1548,20 +1656,23 @@
     const target = Number(document.getElementById("calcTargetTds").value) || 900;
     const current = Number(latestTelemetry.tds);
     const out = document.getElementById("calcMixResult");
+    if (isNaN(current)) return;
 
-    if (isNaN(current)) {
-      out.textContent = `Target ${target} ppm for ${liters}L tank ready—waiting for live TDS reading.`;
-      return;
-    }
     const diff = target - current;
     if (Math.abs(diff) <= 30) {
-      out.textContent = `✅ Current TDS (${Math.round(current)} ppm) is already on target for your ${liters}L tank.`;
+      out.textContent = currentLang === "gu"
+        ? `✅ હાલનું TDS (${Math.round(current)} ppm) તમારા ${liters}L ટાંકી માટે બરાબર છે.`
+        : `✅ Current TDS (${Math.round(current)} ppm) is already on target for your ${liters}L tank.`;
     } else if (diff > 0) {
       const mlEach = ((diff / 100) * 1.5 * liters).toFixed(1);
-      out.textContent = `➕ Add approx. ${mlEach} mL of Part A + ${mlEach} mL of Part B concentrate to raise ${liters}L from ${Math.round(current)} to ${target} ppm.`;
+      out.textContent = currentLang === "gu"
+        ? `➕ ${liters}L ટાંકીમાં TDS ${target} સુધી લઈ જવા આશરે ${mlEach} mL Part A + ${mlEach} mL Part B ઉમેરો.`
+        : `➕ Add approx. ${mlEach} mL Part A + ${mlEach} mL Part B to raise ${liters}L from ${Math.round(current)} to ${target} ppm.`;
     } else {
       const addWater = (((current - target) / current) * liters).toFixed(1);
-      out.textContent = `💧 Dilute by replacing approx. ${addWater} Liters of reservoir solution with fresh water.`;
+      out.textContent = currentLang === "gu"
+        ? `💧 TDS ઘટાડવા માટે આશરે ${addWater} લિટર તાજું પાણી ઉમેરો.`
+        : `💧 Dilute by replacing approx. ${addWater} Liters with fresh water.`;
     }
   }
 
@@ -1570,32 +1681,52 @@
       const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=23.83&longitude=73.00&current=temperature_2m,relative_humidity_2m");
       const data = await res.json();
       if (data?.current) {
-        document.getElementById("outdoorWeather").textContent =
-          `${data.current.temperature_2m}°C / ${data.current.relative_humidity_2m}%`;
+        document.getElementById("outdoorWeather").textContent = `${data.current.temperature_2m}°C / ${data.current.relative_humidity_2m}%`;
       }
-    } catch { /* fallback */ }
+    } catch {}
+  }
+
+  function speakText(msg) {
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = "en-IN";
+      window.speechSynthesis.speak(u);
+    }
   }
 
   function startVoiceControl() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) { alert("Voice recognition is supported in Chrome / Edge."); return; }
+    const btn = document.getElementById("voiceBtn");
     const rec = new SpeechRec();
     rec.lang = "en-IN";
+    btn.classList.add("voice-listening");
+    btn.textContent = "🎙️ Listening...";
+
+    rec.onend = () => {
+      btn.classList.remove("voice-listening");
+      btn.textContent = "🎙️ Voice";
+    };
+
     rec.onresult = async (e) => {
       const cmd = e.results[0][0].transcript.toLowerCase();
-      if (cmd.includes("pump on")) await sendDeviceCommand("pumpMode", "ON");
-      else if (cmd.includes("pump off")) await sendDeviceCommand("pumpMode", "OFF");
-      else if (cmd.includes("pump auto")) await sendDeviceCommand("pumpMode", "AUTO");
-      else if (cmd.includes("fan on")) await sendDeviceCommand("fanMode", "ON");
-      else if (cmd.includes("fan off")) await sendDeviceCommand("fanMode", "OFF");
-      else if (cmd.includes("fan auto")) await sendDeviceCommand("fanMode", "AUTO");
-      else alert(`Heard: "${cmd}". Try saying "Pump ON", "Fan OFF", or "Pump AUTO".`);
+      if (cmd.includes("pump") && cmd.includes("on")) { await sendDeviceCommand("pumpMode", "ON"); speakText("Water pump turned ON"); }
+      else if (cmd.includes("pump") && cmd.includes("off")) { await sendDeviceCommand("pumpMode", "OFF"); speakText("Water pump turned OFF"); }
+      else if (cmd.includes("pump") && cmd.includes("auto")) { await sendDeviceCommand("pumpMode", "AUTO"); speakText("Water pump set to auto"); }
+      else if (cmd.includes("fan") && cmd.includes("on")) { await sendDeviceCommand("fanMode", "ON"); speakText("Cooling fan turned ON"); }
+      else if (cmd.includes("fan") && cmd.includes("off")) { await sendDeviceCommand("fanMode", "OFF"); speakText("Cooling fan turned OFF"); }
+      else if (cmd.includes("fan") && cmd.includes("auto")) { await sendDeviceCommand("fanMode", "AUTO"); speakText("Cooling fan set to auto"); }
+      else if (cmd.includes("status") || cmd.includes("report")) {
+        speakText(`TDS is ${latestTelemetry.tds} ppm, pH is ${latestTelemetry.ph}, and water temperature is ${latestTelemetry.waterTemp} degrees.`);
+      } else {
+        alert(`Heard: "${cmd}". Try saying "Turn on pump", "Fan off", "Pump auto", or "System status".`);
+      }
     };
     rec.start();
   }
 
   // =========================================================================
-  // 8. UI HELPERS (TABS, MODALS, UNITS, LANGUAGE, QR)
+  // 9. UI HELPERS
   // =========================================================================
   function switchTab(tabId, btn) {
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -1617,15 +1748,29 @@
       const key = el.getAttribute("data-i18n");
       if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
     });
+    initCropPresets();
+    updateHarvestTracker();
+    updatePermissionUI();
+    if (Object.keys(latestTelemetry).length) renderTelemetry(latestTelemetry);
   }
 
   function inspectSensor(type) {
     const info = {
-      tds: ["Nutrient TDS / EC (GPIO 34)", "Measures total dissolved mineral salts in your NFT reservoir using temperature-compensated analog readings."],
-      ph: ["Solution pH (GPIO 35)", "Measures nutrient acidity via PH-4502C probe. Keeping pH between 5.5 and 6.5 prevents nutrient lockout."],
-      waterTemp: ["Water Temperature (GPIO 4 • DS18B20)", "Waterproof probe monitoring root-zone temperature. Cooler water (18–25°C) holds more dissolved oxygen."],
-      air: ["Grow-Zone Air Climate (GPIO 23 • DHT11)", "Tracks canopy temperature and humidity to compute VPD and automatically trigger the Delta Cooling Fan."],
-      waterLevel: ["Reservoir Float Switch (GPIO 18)", "Hardware dry-run protection switch. Immediately cuts off the 12V water pump if water level drops low."]
+      tds: currentLang === "gu"
+        ? ["પોષક તત્વો TDS / EC (GPIO 34)", "ટાંકીના પાણીમાં ઓગળેલા ખાતરનું પ્રમાણ માપે છે."]
+        : ["Nutrient TDS / EC (GPIO 34)", "Measures total dissolved mineral salts in your NFT reservoir using temperature-compensated analog readings."],
+      ph: currentLang === "gu"
+        ? ["દ્રાવણનું pH (GPIO 35)", "પાણીની એસિડિટી માપે છે. pH 5.5 થી 6.5 વચ્ચે રાખવાથી મૂળ ખાતર સારી રીતે શોષે છે."]
+        : ["Solution pH (GPIO 35)", "Measures nutrient acidity via PH-4502C probe. Keeping pH between 5.5 and 6.5 prevents nutrient lockout."],
+      waterTemp: currentLang === "gu"
+        ? ["પાણીનું તાપમાન (GPIO 4 • DS18B20)", "મૂળ પાસેના પાણીનું તાપમાન માપે છે (18–25°C ઉત્તમ ગણાય છે)."]
+        : ["Water Temperature (GPIO 4 • DS18B20)", "Waterproof probe monitoring root-zone temperature. Cooler water (18–25°C) holds more dissolved oxygen."],
+      air: currentLang === "gu"
+        ? ["હવાનું તાપમાન અને ભેજ (GPIO 23 • DHT11)", "છોડની આસપાસની હવા માપીને કૂલિંગ ફેન ઓટોમેટિક ચાલુ-બંધ કરે છે."]
+        : ["Grow-Zone Air Climate (GPIO 23 • DHT11)", "Tracks canopy temperature and humidity to compute VPD and automatically trigger the Delta Cooling Fan."],
+      waterLevel: currentLang === "gu"
+        ? ["ફ્લોટ સ્વીચ સુરક્ષા (GPIO 18)", "ટાંકીમાં પાણી ઓછું થાય ત્યારે પંપને બળી જતો બચાવવા તરત બંધ કરે છે."]
+        : ["Reservoir Float Switch (GPIO 18)", "Hardware dry-run protection switch. Immediately cuts off the 12V water pump if water level drops low."]
     };
     document.getElementById("inspectTitle").textContent = info[type][0];
     document.getElementById("inspectBody").textContent = info[type][1];
@@ -1635,19 +1780,18 @@
   function openQrModal() {
     const url = window.location.href;
     document.getElementById("qrUrlText").textContent = url;
-    document.getElementById("qrCodeImg").src =
-      `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+    document.getElementById("qrCodeImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
     document.getElementById("qrModal").classList.add("open");
   }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
   // =========================================================================
-  // 9. BOOTSTRAP
+  // 10. BOOTSTRAP
   // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
+    const labels = { auto: "📡 Data: Auto", demo: "🧪 Data: Demo", live: "🔴 Data: Live Only" };
+    document.getElementById("dataModeBtn").textContent = labels[dataMode];
     initCharts();
     applyTheme();
     initCropPresets();
