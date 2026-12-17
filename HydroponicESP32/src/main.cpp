@@ -32,13 +32,15 @@ const String CONTROL_URL = BASE_URL + "/control.json";
 const String SETTINGS_URL = BASE_URL + "/settings.json";
 
 // ===================== 3. VERIFIED HARDWARE PINS =======================
-// FIXED: Active-HIGH Relay Logic (HIGH = ON, LOW = OFF)
-// (Fixes inverted Fan ON/OFF behavior)
+// Active-HIGH Relay Logic (Verified working for your Fan!)
 #define RELAY_ON HIGH
 #define RELAY_OFF LOW
 
-#define RELAY_PUMP 26 // IN1 -> 12V Water Pump
-#define RELAY_FAN 14  // IN3 -> 12V Delta Cooling Fan
+// Float switch state when water level is normal (change to HIGH if inverted)
+#define FLOAT_WATER_OK_STATE LOW
+
+#define RELAY_PUMP 26 // IN1 (K1) -> 12V Water Pump
+#define RELAY_FAN 14  // IN3 (K3) -> 12V Delta Cooling Fan
 
 // 16x2 I2C LCD (SDA = G21, SCL = G22)
 #define LCD_SDA 21
@@ -206,32 +208,35 @@ void loop()
   float phVolt = (phSum / 15.0) * (3.3 / 4095.0);
   float phVal = constrain(7.0 + ((2.50 - phVolt) / 0.18) + phOffset, 0.0f, 14.0f);
 
-  // 5) Read Float Switch (LOW = water OK)
-  bool waterOk = (digitalRead(FLOAT_PIN) == LOW);
+  // 5) Read Float Switch
+  bool waterOk = (digitalRead(FLOAT_PIN) == FLOAT_WATER_OK_STATE);
 
-  // 6) Evaluate Water Pump
+  // 6) Evaluate Water Pump (Manual ON/OFF always takes priority)
   bool pumpOn = false;
-  if (!waterOk)
-  {
-    pumpOn = false; // Safety cutoff on low water
-  }
-  else if (pumpMode == "OFF")
+  if (pumpMode == "OFF")
   {
     pumpOn = false;
   }
   else if (pumpMode == "ON")
   {
-    pumpOn = true;
+    pumpOn = true; // Manual ON works even if float switch is not triggered
   }
-  else // AUTO mode
+  else // AUTO mode (safety cutoff applies here)
   {
-    unsigned long cycleMin = (millis() / 60000UL) % 60;
-    if (pumpSchedule == "15on45off")
-      pumpOn = (cycleMin < 15);
-    else if (pumpSchedule == "30on30off")
-      pumpOn = (cycleMin < 30);
+    if (!waterOk)
+    {
+      pumpOn = false;
+    }
     else
-      pumpOn = true; // continuous
+    {
+      unsigned long cycleMin = (millis() / 60000UL) % 60;
+      if (pumpSchedule == "15on45off")
+        pumpOn = (cycleMin < 15);
+      else if (pumpSchedule == "30on30off")
+        pumpOn = (cycleMin < 30);
+      else
+        pumpOn = true; // continuous
+    }
   }
 
   // 7) Evaluate Cooling Fan
