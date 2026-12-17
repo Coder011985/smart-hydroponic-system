@@ -32,18 +32,21 @@ const String CONTROL_URL = BASE_URL + "/control.json";
 const String SETTINGS_URL = BASE_URL + "/settings.json";
 
 // ===================== 3. VERIFIED HARDWARE PINS =======================
-// 2 Active Relays (Active-LOW: LOW = ON, HIGH = OFF) — Grow LEDs run on separate wall plug
+// લોજિક ઉલટાવ્યું છે: હવે HIGH = ON અને LOW = OFF
+#define RELAY_ON HIGH
+#define RELAY_OFF LOW
+
 #define RELAY_PUMP 26 // IN1 -> 12V Water Pump
-#define RELAY_FAN 32  // IN3 -> 12V Delta Cooling Fan (Terminal #8)
+#define RELAY_FAN 14  // IN3 -> 12V Delta Cooling Fan
 
 // 16x2 I2C LCD (SDA = G21, SCL = G22)
 #define LCD_SDA 21
 #define LCD_SCL 22
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-// All 5 Sensors (Uses ESP32 internal pull-ups — no external resistors needed)
+// All 5 Sensors
 #define TDS_PIN 34    // TDS Meter V1.0 (3.3V powered)
-#define PH_PIN 35     // PH-4502C Po pin (5.0V powered board, 0-3.0V output)
+#define PH_PIN 35     // PH-4502C Po pin
 #define DS18B20_PIN 4 // DS18B20 Waterproof Temp Probe
 #define FLOAT_PIN 18  // Water Level Float Switch
 #define DHT_PIN 23    // DHT11 Air Temp & Humidity
@@ -58,14 +61,12 @@ unsigned long lastFirebaseSync = 0;
 unsigned long lastLcdFlip = 0;
 bool lcdShowPage2 = false;
 
-// Independent Actuator Modes from /control.json ("AUTO" | "ON" | "OFF")
 String pumpMode = "AUTO";
 String fanMode = "AUTO";
 
-// Automation & Calibration Settings from /settings.json
 float dayFanTemp = 30.0;
 float nightFanTemp = 28.0;
-String pumpSchedule = "continuous"; // "continuous" | "15on45off" | "30on30off"
+String pumpSchedule = "continuous";
 float phOffset = 0.00;
 float tdsFactor = 1.00;
 
@@ -110,13 +111,12 @@ void setup()
 {
   Serial.begin(115200);
 
-  // Boot relays safely OFF immediately (HIGH = OFF on active-LOW relay modules)
+  // બુટ થાય ત્યારે રિલે બંધ રાખો (RELAY_OFF = LOW)
   pinMode(RELAY_PUMP, OUTPUT);
   pinMode(RELAY_FAN, OUTPUT);
-  digitalWrite(RELAY_PUMP, HIGH);
-  digitalWrite(RELAY_FAN, HIGH);
+  digitalWrite(RELAY_PUMP, RELAY_OFF);
+  digitalWrite(RELAY_FAN, RELAY_OFF);
 
-  // Enable internal pull-ups
   pinMode(FLOAT_PIN, INPUT_PULLUP);
   pinMode(DS18B20_PIN, INPUT_PULLUP);
 
@@ -168,7 +168,7 @@ void loop()
     wifiMulti.run();
   }
 
-  // 1) Read DHT11 Air Temp & Humidity (GPIO 23)
+  // 1) Read DHT11
   float airTemp = dht.readTemperature();
   float humidity = dht.readHumidity();
   if (isnan(airTemp))
@@ -176,13 +176,13 @@ void loop()
   if (isnan(humidity))
     humidity = 62.0;
 
-  // 2) Read DS18B20 Water Temperature (GPIO 4)
+  // 2) Read DS18B20
   waterSensor.requestTemperatures();
   float waterTemp = waterSensor.getTempCByIndex(0);
   if (waterTemp < -50.0 || waterTemp > 85.0)
     waterTemp = 23.5;
 
-  // 3) Read TDS Sensor (GPIO 34) with Temperature Compensation & Firebase tdsFactor
+  // 3) Read TDS Sensor
   long tdsSum = 0;
   for (int i = 0; i < 15; i++)
   {
@@ -195,7 +195,7 @@ void loop()
   float rawPpm = (133.42 * compVolt * compVolt * compVolt - 255.86 * compVolt * compVolt + 857.39 * compVolt) * 0.5;
   int tds = (int)max(0.0f, rawPpm * tdsFactor);
 
-  // 4) Read Real pH Sensor PH-4502C (GPIO 35) + Firebase phOffset
+  // 4) Read pH Sensor
   long phSum = 0;
   for (int i = 0; i < 15; i++)
   {
@@ -205,10 +205,10 @@ void loop()
   float phVolt = (phSum / 15.0) * (3.3 / 4095.0);
   float phVal = constrain(7.0 + ((2.50 - phVolt) / 0.18) + phOffset, 0.0f, 14.0f);
 
-  // 5) Read Float Switch (GPIO 18: LOW = Water Normal, HIGH = Low Water!)
+  // 5) Read Float Switch
   bool waterOk = (digitalRead(FLOAT_PIN) == LOW);
 
-  // 6) Evaluate Water Pump (Relay 1 • G26) with Hard Dry-Run Safety Interlock
+  // 6) Evaluate Water Pump
   bool pumpOn = false;
   if (!waterOk)
   {
@@ -233,7 +233,7 @@ void loop()
       pumpOn = true;
   }
 
-  // 7) Evaluate Cooling Fan (Relay 3 • G32, Terminal #8) using Firebase dayFanTemp threshold
+  // 7) Evaluate Cooling Fan
   bool fanOn = false;
   if (fanMode == "ON")
   {
@@ -254,10 +254,11 @@ void loop()
     fanOn = fanLatchState;
   }
 
-  digitalWrite(RELAY_PUMP, pumpOn ? LOW : HIGH);
-  digitalWrite(RELAY_FAN, fanOn ? LOW : HIGH);
+  // અહીં RELAY_ON (HIGH) અને RELAY_OFF (LOW) નો ઉપયોગ થશે
+  digitalWrite(RELAY_PUMP, pumpOn ? RELAY_ON : RELAY_OFF);
+  digitalWrite(RELAY_FAN, fanOn ? RELAY_ON : RELAY_OFF);
 
-  // 8) Update 16x2 I2C LCD (Rotates every 3 seconds)
+  // 8) Update LCD
   if (millis() - lastLcdFlip >= 3000)
   {
     lastLcdFlip = millis();
@@ -288,7 +289,7 @@ void loop()
     client.setInsecure();
     HTTPClient http;
 
-    // A) Push Live Telemetry to /telemetry.json
+    // A) Push Live Telemetry
     if (http.begin(client, TELEMETRY_URL))
     {
       http.addHeader("Content-Type", "application/json");
@@ -309,7 +310,7 @@ void loop()
       http.end();
     }
 
-    // B) Read Independent Pump & Fan Modes from /control.json
+    // B) Read Control Modes
     if (http.begin(client, CONTROL_URL))
     {
       if (http.GET() == 200)
@@ -324,7 +325,7 @@ void loop()
       http.end();
     }
 
-    // C) Read Automation & Calibration Offsets from /settings.json
+    // C) Read Settings
     if (http.begin(client, SETTINGS_URL))
     {
       if (http.GET() == 200)
