@@ -32,9 +32,10 @@ const String CONTROL_URL = BASE_URL + "/control.json";
 const String SETTINGS_URL = BASE_URL + "/settings.json";
 
 // ===================== 3. VERIFIED HARDWARE PINS =======================
-// FIXED: Active-LOW Relay Logic (LOW = ON, HIGH = OFF)
-#define RELAY_ON LOW
-#define RELAY_OFF HIGH
+// FIXED: Active-HIGH Relay Logic (HIGH = ON, LOW = OFF)
+// (Fixes inverted Fan ON/OFF behavior)
+#define RELAY_ON HIGH
+#define RELAY_OFF LOW
 
 #define RELAY_PUMP 26 // IN1 -> 12V Water Pump
 #define RELAY_FAN 14  // IN3 -> 12V Delta Cooling Fan
@@ -111,7 +112,7 @@ void setup()
 {
   Serial.begin(115200);
 
-  // Keep relays OFF at boot (RELAY_OFF = HIGH for Active-LOW)
+  // Keep relays OFF at boot
   pinMode(RELAY_PUMP, OUTPUT);
   pinMode(RELAY_FAN, OUTPUT);
   digitalWrite(RELAY_PUMP, RELAY_OFF);
@@ -205,12 +206,16 @@ void loop()
   float phVolt = (phSum / 15.0) * (3.3 / 4095.0);
   float phVal = constrain(7.0 + ((2.50 - phVolt) / 0.18) + phOffset, 0.0f, 14.0f);
 
-  // 5) Read Float Switch
+  // 5) Read Float Switch (LOW = water OK)
   bool waterOk = (digitalRead(FLOAT_PIN) == LOW);
 
   // 6) Evaluate Water Pump
   bool pumpOn = false;
   if (!waterOk)
+  {
+    pumpOn = false; // Safety cutoff on low water
+  }
+  else if (pumpMode == "OFF")
   {
     pumpOn = false;
   }
@@ -218,11 +223,7 @@ void loop()
   {
     pumpOn = true;
   }
-  else if (pumpMode == "OFF")
-  {
-    pumpOn = false;
-  }
-  else
+  else // AUTO mode
   {
     unsigned long cycleMin = (millis() / 60000UL) % 60;
     if (pumpSchedule == "15on45off")
@@ -230,7 +231,7 @@ void loop()
     else if (pumpSchedule == "30on30off")
       pumpOn = (cycleMin < 30);
     else
-      pumpOn = true;
+      pumpOn = true; // continuous
   }
 
   // 7) Evaluate Cooling Fan
@@ -245,7 +246,7 @@ void loop()
     fanOn = false;
     fanLatchState = false;
   }
-  else
+  else // AUTO mode
   {
     if (airTemp >= dayFanTemp)
       fanLatchState = true;
@@ -254,7 +255,7 @@ void loop()
     fanOn = fanLatchState;
   }
 
-  // Apply relay states (RELAY_ON = LOW, RELAY_OFF = HIGH)
+  // Apply relay states (Active-HIGH: HIGH = ON, LOW = OFF)
   digitalWrite(RELAY_PUMP, pumpOn ? RELAY_ON : RELAY_OFF);
   digitalWrite(RELAY_FAN, fanOn ? RELAY_ON : RELAY_OFF);
 
@@ -342,6 +343,10 @@ void loop()
       }
       http.end();
     }
+
+    // Debug print to Serial Monitor
+    Serial.printf("CTRL -> pumpMode:%s | fanMode:%s | waterOk:%d | PumpOut:%d | FanOut:%d\n",
+                  pumpMode.c_str(), fanMode.c_str(), waterOk, pumpOn, fanOn);
   }
 
   delay(250);
