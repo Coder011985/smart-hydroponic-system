@@ -34,7 +34,7 @@ const String SETTINGS_URL = BASE_URL + "/settings.json";
 // ===================== 3. VERIFIED HARDWARE PINS =======================
 // 2 Active Relays (Active-LOW: LOW = ON, HIGH = OFF) — Grow LEDs run on separate wall plug
 #define RELAY_PUMP 26 // IN1 -> 12V Water Pump
-#define RELAY_FAN 14  // IN3 -> 12V Delta Cooling Fan
+#define RELAY_FAN 32  // IN3 -> 12V Delta Cooling Fan (Terminal #8)
 
 // 16x2 I2C LCD (SDA = G21, SCL = G22)
 #define LCD_SDA 21
@@ -233,7 +233,7 @@ void loop()
       pumpOn = true;
   }
 
-  // 7) Evaluate Cooling Fan (Relay 3 • G14) using Firebase dayFanTemp threshold
+  // 7) Evaluate Cooling Fan (Relay 3 • G32, Terminal #8) using Firebase dayFanTemp threshold
   bool fanOn = false;
   if (fanMode == "ON")
   {

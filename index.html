@@ -67,7 +67,6 @@
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* PINNED STICKY HEADER + MENUBAR */
     .sticky-shell {
       position: sticky; top: 0; z-index: 200;
       background: var(--header-bg);
@@ -118,7 +117,6 @@
     .chip-btn.admin-active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: var(--purple); }
     .chip-btn.voice-listening { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
 
-    /* PINNED MENUBAR */
     .menubar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .menubar::-webkit-scrollbar { display: none; }
     .menu-btn {
@@ -136,7 +134,6 @@
     .menu-btn.admin-menu { border-color: rgba(168, 85, 247, 0.4); }
     .menu-btn.admin-menu.active { background: rgba(168, 85, 247, 0.22); border-color: var(--purple); color: var(--text); }
 
-    /* MAIN WORKSPACE */
     .main-wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
     .view-section { display: none; }
     .view-section.active { display: block; animation: viewFade 0.28s ease; }
@@ -148,7 +145,6 @@
     }
     .view-banner-bar h2 { font-size: 1.05rem; font-weight: 800; }
 
-    /* Advisor Banner */
     .advisor-banner {
       padding: 11px 16px; border-radius: 14px; margin-bottom: 16px;
       background: rgba(16, 185, 129, 0.13); border: 1px solid rgba(16, 185, 129, 0.38);
@@ -158,19 +154,13 @@
     .advisor-banner.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
     .advisor-banner.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
 
-    /* Grids */
     .grid-sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
 
-    @media (max-width: 1024px) {
-      .grid-sensors, .grid-3 { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 660px) {
-      .grid-sensors, .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1024px) { .grid-sensors, .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 660px) { .grid-sensors, .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-    /* Cards */
     .card {
       background: var(--card); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: var(--radius);
@@ -203,7 +193,6 @@
     .card-sub.warn { color: var(--amber); }
     .card-sub.danger { color: var(--danger); }
 
-    /* Health Gauge */
     .health-wrap { display: flex; align-items: center; gap: 16px; }
     .gauge-ring {
       width: 82px; height: 82px; border-radius: 50%; flex-shrink: 0;
@@ -217,7 +206,6 @@
       font-weight: 800; font-size: 1.02rem; color: var(--text);
     }
 
-    /* Actuators */
     .actuator-box {
       padding: 12px; border-radius: 14px; background: var(--sub-box);
       border: 1px solid var(--border); transition: box-shadow 0.3s ease, border-color 0.3s ease;
@@ -245,7 +233,6 @@
     }
     .emergency-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    /* SVG Schematic */
     .schematic-box {
       width: 100%; overflow-x: auto; background: var(--schematic-bg);
       border-radius: 14px; padding: 10px; border: 1px solid var(--border);
@@ -256,7 +243,6 @@
     .wave-anim { animation: waveMove 3s ease-in-out infinite alternate; }
     @keyframes waveMove { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
 
-    /* Forms & Tables */
     input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0; }
     input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -280,17 +266,12 @@
     .chart-wrap { position: relative; height: 220px; width: 100%; margin-top: 8px; }
     .chart-wrap-lg { position: relative; height: 265px; width: 100%; margin-top: 10px; }
 
-    .detail-stats-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0;
-    }
+    .detail-stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
     @media (max-width: 660px) { .detail-stats-bar { grid-template-columns: repeat(2, 1fr); } }
-    .stat-pill-box {
-      padding: 10px; border-radius: 12px; background: var(--sub-box); border: 1px solid var(--border);
-    }
+    .stat-pill-box { padding: 10px; border-radius: 12px; background: var(--sub-box); border: 1px solid var(--border); }
     .stat-pill-box span { display: block; font-size: 0.72rem; color: var(--muted); }
     .stat-pill-box strong { font-size: 1.02rem; color: var(--text); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(8px);
       display: none; place-items: center; padding: 16px; z-index: 1000;
@@ -310,9 +291,6 @@
 </head>
 <body>
 
-<!-- =========================================================================
-     PINNED STICKY HEADER + MENUBAR
-     ========================================================================= -->
 <div class="sticky-shell">
   <div class="sticky-inner">
     <div class="topbar">
@@ -350,20 +328,14 @@
   </div>
 </div>
 
-<!-- =========================================================================
-     MAIN WORKSPACE CONTAINER
-     ========================================================================= -->
 <main class="main-wrap">
 
-  <!-- SMART ADVISOR BANNER -->
   <div id="advisorBanner" class="advisor-banner">
     <span id="advisorText">Initializing live telemetry & crop targets...</span>
     <span id="driftText" style="font-size:0.78rem; opacity:0.9;">Trend: Stable</span>
   </div>
 
-  <!-- =======================================================================
-       VIEW 1: ALL-IN-ONE OVERVIEW DASHBOARD (CLEAN, NO ADMIN LOGIN CLUTTER)
-       ======================================================================= -->
+  <!-- VIEW 1: OVERVIEW DASHBOARD -->
   <section id="view-overview" class="view-section active">
     <div class="grid-sensors">
       <div class="card accent-emerald clickable" onclick="openSensorDetail('health')">
@@ -427,7 +399,6 @@
       </div>
     </div>
 
-    <!-- Quick Controls + Live Schematic -->
     <div class="grid-2">
       <div class="card accent-blue">
         <div class="card-header">
@@ -452,7 +423,7 @@
 
         <div id="fanActuatorBox" class="actuator-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><span id="fanSpin" class="spin-icon">🌀</span> <strong data-i18n="fanName">Cooling Fan</strong> (G14)</span>
+            <span><span id="fanSpin" class="spin-icon">🌀</span> <strong data-i18n="fanName">Cooling Fan</strong> (G32)</span>
             <span id="fanLiveBadge" style="font-size:0.78rem; font-weight:700; color:var(--muted);">State: --</span>
           </div>
           <div class="seg-group">
@@ -490,7 +461,6 @@
       </div>
     </div>
 
-    <!-- Real-Time Graphs Overview -->
     <div class="grid-2">
       <div class="card accent-emerald clickable" onclick="openView('view-graphs')">
         <div class="card-header"><span class="card-title" data-i18n="chartTdsTitle">Nutrient TDS Trend (ppm)</span><span class="inspect-badge">Full Graphs ↗</span></div>
@@ -510,7 +480,6 @@
       </div>
     </div>
 
-    <!-- Crop Preset, Harvest Countdown & Tank Calculator Summary -->
     <div class="grid-3">
       <div class="card accent-emerald">
         <div class="card-header">
@@ -544,10 +513,7 @@
       </div>
     </div>
   </section>
-
-  <!-- =======================================================================
-       VIEW 2: DEDICATED SENSORS & GPIO DEEP-DIVE WORKSPACE (AUTO-LOADED)
-       ======================================================================= -->
+  <!-- VIEW 2: SENSORS & GPIO DETAILS -->
   <section id="view-sensors" class="view-section">
     <div class="view-banner-bar">
       <h2 data-i18n="secSensorsTitle">🔬 Sensor Telemetry, Calibration & GPIO Hardware Specs</h2>
@@ -596,24 +562,21 @@
         <p style="font-size:0.8rem; color:var(--muted);" data-i18n="descFloatShort">Dry-run safety interlock protecting the 12V water pump.</p>
       </div>
       <div class="card accent-emerald">
-        <div class="card-header"><span class="card-title" data-i18n="pinoutTitle">2-Relay & LCD Pinout</span><span class="inspect-badge">G26 • G14 • I2C</span></div>
+        <div class="card-header"><span class="card-title" data-i18n="pinoutTitle">2-Relay & LCD Pinout</span><span class="inspect-badge">G26 • G32 • I2C</span></div>
         <p style="font-size:0.82rem; color:var(--muted); margin-top:6px;" data-i18n="pinoutDesc">
-          Pump: GPIO 26 (Relay 1) • Cooling Fan: GPIO 14 (Relay 3) • 16x2 I2C LCD: SDA G21 / SCL G22 • Grow LEDs: Separate Wall Plug.
+          Pump: GPIO 26 (Relay 1) • Cooling Fan: GPIO 32 (Relay 3, Terminal #8) • 16x2 I2C LCD: SDA G21 / SCL G22 • Grow LEDs: Separate Wall Plug.
         </p>
       </div>
     </div>
   </section>
 
-  <!-- =======================================================================
-       VIEW 3: FULL CONTROLS, DAY/NIGHT AUTOMATION & CALIBRATION
-       ======================================================================= -->
+  <!-- VIEW 3: CONTROLS, AUTOMATION & CALIBRATION -->
   <section id="view-controls" class="view-section">
     <div class="view-banner-bar">
       <h2 data-i18n="secAutoTitle">🎛️ Hardware Controls, Day/Night Profiles & Calibration</h2>
       <button class="chip-btn" onclick="openView('view-overview')" data-i18n="backDashBtn">← Back to Overview</button>
     </div>
 
-    <!-- Direct Relay Controls inside Controls View too -->
     <div class="grid-2">
       <div class="card accent-blue">
         <div class="card-header">
@@ -633,7 +596,7 @@
         </div>
         <div class="actuator-box">
           <div style="display:flex; justify-content:space-between;">
-            <span>🌀 <strong data-i18n="fanName">Cooling Fan</strong> (Relay 3 • GPIO 14)</span>
+            <span>🌀 <strong data-i18n="fanName">Cooling Fan</strong> (Relay 3 • GPIO 32)</span>
             <span id="fanStateMirror" style="font-size:0.78rem; color:var(--muted);">--</span>
           </div>
           <div class="seg-group">
@@ -691,9 +654,7 @@
     </div>
   </section>
 
-  <!-- =======================================================================
-       VIEW 4: FULL ANALYTICS & ALL 4 GRAPHS + REPORTS
-       ======================================================================= -->
+  <!-- VIEW 4: FULL GRAPHS & REPORTS -->
   <section id="view-graphs" class="view-section">
     <div class="view-banner-bar">
       <h2 data-i18n="secGraphsTitle">📈 Full Session Telemetry Analytics & Reports (All 4 Sensors)</h2>
@@ -728,9 +689,7 @@
     </div>
   </section>
 
-  <!-- =======================================================================
-       VIEW 5: FULL CROP PROFILES, HARVEST PLANNER & NUTRIENT CALCULATOR
-       ======================================================================= -->
+  <!-- VIEW 5: CROP PROFILES & CALCULATORS -->
   <section id="view-crop" class="view-section">
     <div class="view-banner-bar">
       <h2 data-i18n="secCropTitle">🌿 Crop Intelligence, Harvest Planner & Nutrient Tank Calculator</h2>
@@ -738,7 +697,6 @@
     </div>
 
     <div class="grid-2">
-      <!-- Crop Selector Restored Here Too -->
       <div class="card accent-emerald">
         <div class="card-header">
           <span class="card-title" data-i18n="cropSelectTitle">Select Crop Profile</span>
@@ -750,7 +708,6 @@
         </p>
       </div>
 
-      <!-- Nutrient Tank Calculator -->
       <div class="card accent-cyan">
         <div class="card-header"><span class="card-title" data-i18n="tankCalcTitle">Nutrient Tank Mixing Calculator</span></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -768,7 +725,6 @@
         </div>
       </div>
 
-      <!-- Harvest Countdown & Growth Stage -->
       <div class="card accent-blue">
         <div class="card-header">
           <span class="card-title" data-i18n="harvestTitle">Growth Stage & Harvest Planner</span>
@@ -784,7 +740,6 @@
         </p>
       </div>
 
-      <!-- Sustainability & Power Savings -->
       <div class="card accent-emerald">
         <div class="card-header"><span class="card-title" data-i18n="sustainTitle">Resource & Sustainability Impact</span></div>
         <p style="font-size:0.86rem; margin-top:6px;">💧 <span data-i18n="waterSavedLbl">Estimated Water Saved vs. Soil:</span> <strong style="color:var(--accent);">~90% (142 Liters)</strong></p>
@@ -796,9 +751,7 @@
     </div>
   </section>
 
-  <!-- =======================================================================
-       VIEW 6: DEDICATED ADMIN CONSOLE (ISOLATED FROM MAIN DASHBOARD)
-       ======================================================================= -->
+  <!-- VIEW 6: ADMIN CONSOLE -->
   <section id="view-admin" class="view-section">
     <div class="view-banner-bar">
       <h2 data-i18n="secAdminTitle">🛡️ Passwordless Device & IP Admin Console</h2>
@@ -871,7 +824,7 @@
 
 </main>
 
-<!-- MODAL: ADMIN PIN UNLOCK / FIRST-TIME SETUP -->
+<!-- MODAL: ADMIN PIN -->
 <div id="adminPinModal" class="modal-backdrop">
   <div class="modal-card">
     <h3 id="pinModalTitle">🔑 Admin Console Verification</h3>
@@ -892,7 +845,7 @@
   </div>
 </div>
 
-<!-- MODAL: QR CODE DEMO -->
+<!-- MODAL: QR CODE -->
 <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('qrModal')">
   <div class="modal-card" style="text-align:center;">
     <h3 data-i18n="qrTitle">📱 Scan to View Live Dashboard</h3>
@@ -906,9 +859,6 @@
 </div>
 
 <script>
-  // =========================================================================
-  // 0. FULL BILINGUAL TRANSLATION DICTIONARY (ENGLISH + GUJARATI)
-  // =========================================================================
   const I18N = {
     en: {
       appTitle: "Smart Hydroponic Command Center",
@@ -947,7 +897,7 @@
       descAirShort: "Canopy temp & humidity driving VPD & Cooling Fan.",
       descFloatShort: "Dry-run safety interlock protecting the 12V water pump.",
       pinoutTitle: "2-Relay & LCD Pinout",
-      pinoutDesc: "Pump: GPIO 26 (Relay 1) • Cooling Fan: GPIO 14 (Relay 3) • 16x2 I2C LCD: SDA G21 / SCL G22 • Grow LEDs: Separate Wall Plug.",
+      pinoutDesc: "Pump: GPIO 26 (Relay 1) • Cooling Fan: GPIO 32 (Relay 3, Terminal #8) • 16x2 I2C LCD: SDA G21 / SCL G22 • Grow LEDs: Separate Wall Plug.",
       secAutoTitle: "🎛️ Hardware Controls, Day/Night Profiles & Calibration",
       dayNightTitle: "Day / Night Automation Profiles",
       dayNightDesc: "ESP32 reads these thresholds from Firebase (/settings) automatically—no USB re-flashing needed.",
@@ -1039,7 +989,7 @@
       descAirShort: "હવાનું તાપમાન અને ભેજ માપી ફેન ઓટોમેટિક ચલાવે છે.",
       descFloatShort: "પાણી ઓછું થાય ત્યારે પંપને બળી જતો બચાવે છે.",
       pinoutTitle: "૨-રિલે અને LCD પિનઆઉટ",
-      pinoutDesc: "પંપ: GPIO 26 • કૂલિંગ ફેન: GPIO 14 • 16x2 I2C LCD: SDA G21 / SCL G22 • LED લાઈટ અલગ પ્લગ પર.",
+      pinoutDesc: "પંપ: GPIO 26 • કૂલિંગ ફેન: GPIO 32 (ટર્મિનલ #8) • 16x2 I2C LCD: SDA G21 / SCL G22 • LED લાઈટ અલગ પ્લગ પર.",
       secAutoTitle: "🎛️ હાર્ડવેર કંટ્રોલ, દિવસ/રાત સેટિંગ્સ અને કેલિબ્રેશન",
       dayNightTitle: "દિવસ અને રાતના ઓટોમેશન સેટિંગ્સ",
       dayNightDesc: "ESP32 આ સેટિંગ્સ સીધા Firebase માંથી વાંચે છે — USB કેબલ લગાવવાની જરૂર નથી.",
@@ -1095,13 +1045,9 @@
       optGrowth: "ઉત્તમ વૃદ્ધિ"
     }
   };
-
   let currentLang = "en";
   function t(k) { return (I18N[currentLang] && I18N[currentLang][k]) || I18N.en[k] || k; }
 
-  // =========================================================================
-  // 1. VIEW NAVIGATION & AUTO-LOADED SENSOR DEEP-DIVE
-  // =========================================================================
   let currentFocusedSensor = "tds";
 
   function openView(viewId) {
@@ -1186,8 +1132,8 @@
         series: sessionHistory.map(p => p.aTemp),
         color: "#f59e0b",
         desc: currentLang === "gu"
-          ? "છોડની આસપાસની હવા માપીને VPD ગણે છે અને કૂલિંગ ફેન (GPIO 14) ઓટોમેટિક ચલાવે છે."
-          : "Monitors canopy temperature and humidity to compute VPD and trigger the 12V Delta Cooling Fan (GPIO 14)."
+          ? "છોડની આસપાસની હવા માપીને VPD ગણે છે અને કૂલિંગ ફેન (GPIO 32, ટર્મિનલ #8) ઓટોમેટિક ચલાવે છે."
+          : "Monitors canopy temperature and humidity to compute VPD and trigger the Cooling Fan (GPIO 32, Terminal #8)."
       },
       waterLevel: {
         title: currentLang === "gu" ? "💧 ફ્લોટ સ્વીચ સુરક્ષા (GPIO 18)" : "💧 Reservoir Float Switch (GPIO 18)",
@@ -1222,9 +1168,6 @@
     });
   }
 
-  // =========================================================================
-  // 2. THEME ENGINE, HYBRID DATA & STATE
-  // =========================================================================
   let themePreference = localStorage.getItem("hydro_theme_pref") || "auto";
   const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -1651,9 +1594,6 @@
 
   async function clearAuditLog() { await fetch(`${DB_BASE}/audit_log.json`, { method: "DELETE" }); await syncAllData(); }
 
-  // =========================================================================
-  // 3. CHARTS (OVERVIEW + ALL 4 FULL GRAPHS), CROP PRESETS & CALCULATORS
-  // =========================================================================
   function initCharts() {
     const opts = {
       responsive: true, maintainAspectRatio: false,
@@ -1777,21 +1717,81 @@
     } catch {}
   }
 
+  // 🔊 Spoken Audio Feedback (Mobile + Laptop)
+  function speakFeedback(textEn, textGu) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(currentLang === "gu" ? textGu : textEn);
+    msg.lang = currentLang === "gu" ? "gu-IN" : "en-IN";
+    msg.rate = 1.0;
+    msg.pitch = 1.0;
+    msg.volume = 1.0;
+    window.speechSynthesis.speak(msg);
+  }
+
   function startVoiceControl() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) { alert("Supported in Chrome / Edge."); return; }
+
+    // Unlock audio engine on Poco X7 Pro / Android Chrome
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    }
+
     const btn = document.getElementById("voiceBtn");
-    const rec = new SpeechRec(); rec.lang = "en-IN";
-    btn.classList.add("voice-listening"); btn.textContent = "🎙️ Listening...";
-    rec.onend = () => { btn.classList.remove("voice-listening"); btn.textContent = "🎙️ Voice"; };
+    const rec = new SpeechRec();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    btn.classList.add("voice-listening");
+    btn.textContent = "🎙️ Listening...";
+
+    rec.onend = () => {
+      btn.classList.remove("voice-listening");
+      btn.textContent = "🎙️ Voice";
+    };
+
+    rec.onerror = () => {
+      speakFeedback("Sorry, I could not hear you.", "માફ કરશો, અવાજ સ્પષ્ટ સંભળાયો નથી.");
+    };
+
     rec.onresult = async (e) => {
       const cmd = e.results[0][0].transcript.toLowerCase();
-      if (cmd.includes("pump") && cmd.includes("on")) await sendDeviceCommand("pumpMode", "ON");
-      else if (cmd.includes("pump") && cmd.includes("off")) await sendDeviceCommand("pumpMode", "OFF");
-      else if (cmd.includes("pump") && cmd.includes("auto")) await sendDeviceCommand("pumpMode", "AUTO");
-      else if (cmd.includes("fan") && cmd.includes("on")) await sendDeviceCommand("fanMode", "ON");
-      else if (cmd.includes("fan") && cmd.includes("off")) await sendDeviceCommand("fanMode", "OFF");
-      else if (cmd.includes("fan") && cmd.includes("auto")) await sendDeviceCommand("fanMode", "AUTO");
+      if (!deviceHasControlPerm) {
+        speakFeedback("Device is locked. Please unlock admin first.", "ડિવાઇસ લોક છે. પહેલા એડમિન અનલોક કરો.");
+        openAdminModal();
+        return;
+      }
+
+      const isPump = cmd.includes("pump") || cmd.includes("motor") || cmd.includes("water");
+      const isFan = cmd.includes("fan") || cmd.includes("cooling");
+
+      if (isPump && cmd.includes("on")) {
+        await sendDeviceCommand("pumpMode", "ON");
+        speakFeedback("Water pump turned on", "વોટર પંપ ચાલુ થઈ ગયો છે");
+      } else if (isPump && cmd.includes("off")) {
+        await sendDeviceCommand("pumpMode", "OFF");
+        speakFeedback("Water pump turned off", "વોટર પંપ બંધ થઈ ગયો છે");
+      } else if (isPump && cmd.includes("auto")) {
+        await sendDeviceCommand("pumpMode", "AUTO");
+        speakFeedback("Water pump set to auto mode", "વોટર પંપ ઓટો મોડ પર સેટ થઈ ગયો છે");
+      } else if (isFan && cmd.includes("on")) {
+        await sendDeviceCommand("fanMode", "ON");
+        speakFeedback("Cooling fan turned on", "કૂલિંગ ફેન ચાલુ થઈ ગયો છે");
+      } else if (isFan && cmd.includes("off")) {
+        await sendDeviceCommand("fanMode", "OFF");
+        speakFeedback("Cooling fan turned off", "કૂલિંગ ફેન બંધ થઈ ગયો છે");
+      } else if (isFan && cmd.includes("auto")) {
+        await sendDeviceCommand("fanMode", "AUTO");
+        speakFeedback("Cooling fan set to auto mode", "કૂલિંગ ફેન ઓટો મોડ પર સેટ થઈ ગયો છે");
+      } else if (cmd.includes("stop all") || cmd.includes("emergency")) {
+        await emergencyAllOff();
+        speakFeedback("Emergency stop activated. Pump and fan turned off.", "ઇમરજન્સી બંધ. પંપ અને ફેન બંધ થઈ ગયા છે.");
+      } else {
+        speakFeedback("Command not recognized. Please say turn on fan or turn on pump.", "કમાન્ડ સમજાયો નથી.");
+      }
     };
     rec.start();
   }
