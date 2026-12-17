@@ -32,9 +32,9 @@ const String CONTROL_URL = BASE_URL + "/control.json";
 const String SETTINGS_URL = BASE_URL + "/settings.json";
 
 // ===================== 3. VERIFIED HARDWARE PINS =======================
-// લોજિક ઉલટાવ્યું છે: હવે HIGH = ON અને LOW = OFF
-#define RELAY_ON HIGH
-#define RELAY_OFF LOW
+// FIXED: Active-LOW Relay Logic (LOW = ON, HIGH = OFF)
+#define RELAY_ON LOW
+#define RELAY_OFF HIGH
 
 #define RELAY_PUMP 26 // IN1 -> 12V Water Pump
 #define RELAY_FAN 14  // IN3 -> 12V Delta Cooling Fan
@@ -111,7 +111,7 @@ void setup()
 {
   Serial.begin(115200);
 
-  // બુટ થાય ત્યારે રિલે બંધ રાખો (RELAY_OFF = LOW)
+  // Keep relays OFF at boot (RELAY_OFF = HIGH for Active-LOW)
   pinMode(RELAY_PUMP, OUTPUT);
   pinMode(RELAY_FAN, OUTPUT);
   digitalWrite(RELAY_PUMP, RELAY_OFF);
@@ -254,7 +254,7 @@ void loop()
     fanOn = fanLatchState;
   }
 
-  // અહીં RELAY_ON (HIGH) અને RELAY_OFF (LOW) નો ઉપયોગ થશે
+  // Apply relay states (RELAY_ON = LOW, RELAY_OFF = HIGH)
   digitalWrite(RELAY_PUMP, pumpOn ? RELAY_ON : RELAY_OFF);
   digitalWrite(RELAY_FAN, fanOn ? RELAY_ON : RELAY_OFF);
 
